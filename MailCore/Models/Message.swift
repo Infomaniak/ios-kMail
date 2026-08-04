@@ -256,6 +256,8 @@ public final class Message: Object, Decodable, ObjectKeyIdentifiable {
     @Persisted public var mentions: List<String>
     @Persisted public var reminder: Reminder?
     @Persisted public var reminderAction: String?
+    @Persisted public var isReminder: Bool
+    @Persisted public var displayReminder: Bool
 
     public var shortUid: Int? {
         return Int(Constants.shortUid(from: uid))
@@ -375,6 +377,10 @@ public final class Message: Object, Decodable, ObjectKeyIdentifiable {
         return acknowledgeStatus == .pending
     }
 
+    public var shouldHideReminder: Bool {
+        return isReminder && !displayReminder
+    }
+
     public func fromMe(currentMailboxEmail: String) -> Bool {
         return from.contains { $0.isMe(currentMailboxEmail: currentMailboxEmail) }
     }
@@ -487,6 +493,8 @@ public final class Message: Object, Decodable, ObjectKeyIdentifiable {
         case mentions
         case reminder
         case reminderAction
+        case displayReminder
+        case isReminder
     }
 
     override init() {
@@ -576,6 +584,8 @@ public final class Message: Object, Decodable, ObjectKeyIdentifiable {
         }
         reminder = try values.decodeIfPresent(Reminder.self, forKey: .reminder)
         reminderAction = try values.decodeIfPresent(String.self, forKey: .reminderAction)
+        displayReminder = try values.decodeIfPresent(Bool.self, forKey: .displayReminder) ?? false
+        isReminder = try values.decodeIfPresent(Bool.self, forKey: .isReminder) ?? false
     }
 
     public convenience init(
@@ -618,7 +628,9 @@ public final class Message: Object, Decodable, ObjectKeyIdentifiable {
         emojiReactionNotAllowedReason: EmojiReactionNotAllowedReason? = nil,
         acknowledge: String? = nil,
         mentions: [String] = [],
-        reminder: Reminder? = nil
+        reminder: Reminder? = nil,
+        displayReminder: Bool = false,
+        isReminder: Bool = false
     ) {
         self.init()
 
@@ -663,6 +675,8 @@ public final class Message: Object, Decodable, ObjectKeyIdentifiable {
         self.acknowledge = acknowledge
         self.mentions = mentions.toRealmList()
         self.reminder = reminder
+        self.displayReminder = displayReminder
+        self.isReminder = isReminder
     }
 
     public func toThread() -> Thread {
