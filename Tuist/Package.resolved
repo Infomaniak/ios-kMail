@@ -1,5 +1,5 @@
 {
-  "originHash" : "a8b2ca68ba9bc8660cd588cb7dd296cc39c8ea7553f64b7921170562493bb52c",
+  "originHash" : "5bcd8ddd1d44a6c7eabcfacc38e74c33d03ca63aee98a469d9ff09f3caeaa797",
   "pins" : [
     {
       "identity" : "alamofire",
@@ -133,7 +133,7 @@
       "location" : "https://github.com/Infomaniak/ios-onboarding",
       "state" : {
         "branch" : "refactor/swiftui",
-        "revision" : "75918d8cb1cc6dd52a17a8402ad3789e12a1abd8"
+        "revision" : "2f3e20b34c6bce182dcf11b4c2f283917bf6b7be"
       }
     },
     {
