@@ -28,9 +28,9 @@ import SwiftUI
 struct SyncWelcomeView: View {
     @Binding var navigationPath: [SyncProfileStep]
 
-    private let slide = Slide(backgroundImage: MailResourcesAsset.onboardingBackground4.image,
-                              backgroundImageTintColor: UserDefaults.shared.accentColor.secondary.color,
-                              content: .illustration(MailResourcesAsset.syncIllustration.image),
+    private let slide = Slide(backgroundImage: MailResourcesAsset.onboardingBackground4.swiftUIImage,
+                              backgroundImageTintColor: UserDefaults.shared.accentColor.secondary.swiftUIColor,
+                              content: .illustration(MailResourcesAsset.syncIllustration.swiftUIImage),
                               bottomView: OnboardingTextView(
                                   title: MailResourcesStrings.Localizable.syncCalendarsAndContactsTitle,
                                   description: MailResourcesStrings.Localizable.syncCalendarsAndContactsDescription
@@ -50,7 +50,6 @@ struct SyncWelcomeView: View {
             .padding(.bottom, IKPadding.onBoardingBottomButtons)
         }
         .background(Color(uiColor: .systemBackground))
-        .ignoresSafeArea(edges: .top)
     }
 }
 

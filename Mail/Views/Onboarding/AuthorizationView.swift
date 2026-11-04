@@ -28,16 +28,16 @@ import SwiftUI
 
 extension Slide {
     static let authorizationSlides = [
-        Slide(backgroundImage: MailResourcesAsset.onboardingBackground1.image,
-              backgroundImageTintColor: UserDefaults.shared.accentColor.secondary.color,
-              content: .illustration(MailResourcesAsset.authorizationContact.image),
+        Slide(backgroundImage: MailResourcesAsset.onboardingBackground1.swiftUIImage,
+              backgroundImageTintColor: UserDefaults.shared.accentColor.secondary.swiftUIColor,
+              content: .illustration(MailResourcesAsset.authorizationContact.swiftUIImage),
               bottomView: OnboardingTextView(
                   title: MailResourcesStrings.Localizable.onBoardingContactsTitle,
                   description: MailResourcesStrings.Localizable.onBoardingContactsDescription
               )),
-        Slide(backgroundImage: MailResourcesAsset.onboardingBackground2.image,
-              backgroundImageTintColor: UserDefaults.shared.accentColor.secondary.color,
-              content: .illustration(MailResourcesAsset.authorizationNotification.image),
+        Slide(backgroundImage: MailResourcesAsset.onboardingBackground2.swiftUIImage,
+              backgroundImageTintColor: UserDefaults.shared.accentColor.secondary.swiftUIColor,
+              content: .illustration(MailResourcesAsset.authorizationNotification.swiftUIImage),
               bottomView: OnboardingTextView(
                   title: MailResourcesStrings.Localizable.onBoardingNotificationsTitle,
                   description: MailResourcesStrings.Localizable.onBoardingNotificationsDescription
@@ -71,7 +71,6 @@ struct AuthorizationView: View {
             .padding(.horizontal, value: .large)
             .padding(.bottom, IKPadding.onBoardingBottomButtons)
         }
-        .ignoresSafeArea()
         .matomoView(view: [MatomoUtils.View.onboarding.displayName, "Authorization"])
         .task(id: accountManager.currentMailboxManager) {
             await fetchFirstMessagesInBackground()

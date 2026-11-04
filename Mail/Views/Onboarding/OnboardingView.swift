@@ -39,8 +39,8 @@ extension Slide {
         let accentColor = UserDefaults.shared.accentColor
         return [
             Slide(
-                backgroundImage: MailResourcesAsset.onboardingBackground1.image,
-                backgroundImageTintColor: accentColor.secondary.color,
+                backgroundImage: MailResourcesAsset.onboardingBackground1.swiftUIImage,
+                backgroundImageTintColor: accentColor.secondary.swiftUIColor,
                 content: .animation(IKLottieConfiguration(
                     id: 1,
                     filename: "illu_onboarding_1",
@@ -52,8 +52,8 @@ extension Slide {
                 bottomView: OnboardingThemePickerView(title: MailResourcesStrings.Localizable.onBoardingTitle1)
             ),
             Slide(
-                backgroundImage: MailResourcesAsset.onboardingBackground2.image,
-                backgroundImageTintColor: accentColor.secondary.color,
+                backgroundImage: MailResourcesAsset.onboardingBackground2.swiftUIImage,
+                backgroundImageTintColor: accentColor.secondary.swiftUIColor,
                 content: .animation(IKLottieConfiguration(
                     id: 2,
                     filename: "illu_onboarding_2",
@@ -68,8 +68,8 @@ extension Slide {
                 )
             ),
             Slide(
-                backgroundImage: MailResourcesAsset.onboardingBackground3.image,
-                backgroundImageTintColor: accentColor.secondary.color,
+                backgroundImage: MailResourcesAsset.onboardingBackground3.swiftUIImage,
+                backgroundImageTintColor: accentColor.secondary.swiftUIColor,
                 content: .animation(IKLottieConfiguration(
                     id: 3,
                     filename: "illu_onboarding_3",
@@ -84,8 +84,8 @@ extension Slide {
                 )
             ),
             Slide(
-                backgroundImage: MailResourcesAsset.onboardingBackground4.image,
-                backgroundImageTintColor: accentColor.secondary.color,
+                backgroundImage: MailResourcesAsset.onboardingBackground4.swiftUIImage,
+                backgroundImageTintColor: accentColor.secondary.swiftUIColor,
                 content: .animation(IKLottieConfiguration(
                     id: 4,
                     filename: "illu_onboarding_4",
@@ -238,9 +238,9 @@ final class LoginHandler: InfomaniakLoginDelegate, ObservableObject {
     }
 }
 
-extension SlideCollectionViewCell {
-    func updateAnimationColors(configuration: IKLottieConfiguration) {
-        guard case .airbnbLottieAnimationView(let animation, _) = illustrationAnimationViewContent else { return }
+extension LottieAnimationView {
+    func applyOnboardingColors(configuration: IKLottieConfiguration) {
+        let animation = self
         IlluColors.onBoardingAllColors.forEach { $0.applyColors(to: animation) }
 
         if configuration.id == 2 || configuration.id == 3 || configuration.id == 4 {
@@ -320,7 +320,6 @@ struct OnboardingView: View {
                 slideCount: slides.count
             )
         }
-        .ignoresSafeArea()
         .onAppear {
             if UIDevice.current.userInterfaceIdiom == .phone {
                 UIDevice.current

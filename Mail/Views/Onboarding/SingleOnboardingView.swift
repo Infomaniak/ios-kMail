@@ -39,7 +39,6 @@ struct SingleOnboardingView: View {
                 slideCount: 1
             )
         }
-        .ignoresSafeArea()
         .onAppear {
             if UIDevice.current.userInterfaceIdiom == .phone {
                 UIDevice.current

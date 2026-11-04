@@ -17,31 +17,49 @@
  */
 
 import InfomaniakOnboarding
+import Lottie
 import MailCore
 import MailResources
 import SwiftUI
 
-struct WaveView<BottomView: View>: UIViewControllerRepresentable {
+struct WaveView<BottomView: View>: View {
     @AppStorage(UserDefaults.shared.key(.accentColor)) private var accentColor = DefaultPreferences.accentColor
+
+    @Environment(\.colorScheme) private var colorScheme
 
     @Binding var selectedSlide: Int
 
     let isScrollEnabled: Bool
     let isPageIndicatorHidden: Bool
     let slides: [Slide]
-    let headerImage: UIImage?
+    let headerImage: Image?
 
     let dismissHandler: (() -> Void)?
 
     let shouldAnimateBottomViewForIndex: (Int) -> Bool
     @ViewBuilder var bottomView: (Int) -> BottomView
 
+    private var backgroundTintColor: Color {
+        colorScheme == .dark ? MailResourcesAsset.backgroundSecondaryColor.swiftUIColor : accentColor.secondary.swiftUIColor
+    }
+
+    private var themedSlides: [Slide] {
+        slides.map { slide in
+            Slide(
+                backgroundImage: slide.backgroundImage,
+                backgroundImageTintColor: backgroundTintColor,
+                content: themedContent(slide.content),
+                bottomView: slide.bottomView
+            )
+        }
+    }
+
     init(
         slides: [Slide],
         selectedSlide: Binding<Int>,
         isScrollEnabled: Bool = true,
         isPageIndicatorHidden: Bool = false,
-        headerImage: UIImage? = MailResourcesAsset.logoText.image,
+        headerImage: Image? = MailResourcesAsset.logoText.swiftUIImage,
         dismissHandler: (() -> Void)? = nil,
         shouldAnimateBottomViewForIndex: @escaping (Int) -> Bool = { _ in return false },
         @ViewBuilder bottomView: @escaping (Int) -> BottomView
@@ -56,110 +74,38 @@ struct WaveView<BottomView: View>: UIViewControllerRepresentable {
         self.isPageIndicatorHidden = isPageIndicatorHidden
     }
 
-    func makeUIViewController(context: Context) -> OnboardingViewController {
-        let configuration = OnboardingConfiguration(
-            headerImage: headerImage,
-            slides: slides,
-            pageIndicatorColor: accentColor.primary.color,
-            isScrollEnabled: isScrollEnabled,
-            dismissHandler: dismissHandler,
-            isPageIndicatorHidden: isPageIndicatorHidden
-        )
-
-        let controller = OnboardingViewController(configuration: configuration)
-        controller.delegate = context.coordinator
-        context.coordinator.currentAccentColor = accentColor
-        context.coordinator.currentColorScheme = context.environment.colorScheme
-        context.coordinator.invalidateColors()
-
-        return controller
-    }
-
-    func updateUIViewController(_ uiViewController: OnboardingViewController, context: Context) {
-        if uiViewController.pageIndicator.currentPage != selectedSlide {
-            uiViewController.setSelectedSlide(index: selectedSlide)
-        }
-
-        let coordinator = context.coordinator
-
-        if coordinator.currentAccentColor != accentColor || coordinator.currentColorScheme != context.environment.colorScheme {
-            coordinator.invalidateColors()
-
-            let newColorScheme = context.environment.colorScheme
-            uiViewController.currentSlideViewCell?.backgroundImageView.tintColor = newColorScheme == .dark ? MailResourcesAsset
-                .backgroundSecondaryColor.color : accentColor.secondary.color
-            uiViewController.pageIndicator.currentPageIndicatorTintColor = accentColor.primary.color
-            if case .animation(let configuration) = slides[selectedSlide].content {
-                uiViewController.currentSlideViewCell?.updateAnimationColors(configuration: configuration)
-            }
-
-            coordinator.currentAccentColor = accentColor
-            coordinator.currentColorScheme = newColorScheme
-        }
-    }
-
-    func makeCoordinator() -> Coordinator {
-        return Coordinator(
+    var body: some View {
+        OnboardingCarouselView(
+            configuration: OnboardingConfiguration(
+                headerImage: headerImage,
+                slides: themedSlides,
+                pageIndicatorColor: accentColor.primary.swiftUIColor,
+                isScrollEnabled: isScrollEnabled,
+                dismissHandler: dismissHandler,
+                isPageIndicatorHidden: isPageIndicatorHidden
+            ),
             selectedSlide: $selectedSlide,
-            slides: slides,
             shouldAnimateBottomViewForIndex: shouldAnimateBottomViewForIndex,
             bottomView: bottomView
         )
     }
 
-    class Coordinator: OnboardingViewControllerDelegate {
-        var currentAccentColor: AccentColor?
-        var currentColorScheme: ColorScheme?
-
-        let selectedSlide: Binding<Int>
-        let slides: [Slide]
-        var colorUpdateNeededAtIndex = Set<Int>()
-
-        let shouldAnimateBottomViewForIndex: (Int) -> Bool
-        let bottomView: (Int) -> BottomView
-
-        init(
-            selectedSlide: Binding<Int>,
-            slides: [Slide],
-            shouldAnimateBottomViewForIndex: @escaping (Int) -> Bool,
-            bottomView: @escaping (Int) -> BottomView
-        ) {
-            self.selectedSlide = selectedSlide
-            self.slides = slides
-            self.shouldAnimateBottomViewForIndex = shouldAnimateBottomViewForIndex
-            self.bottomView = bottomView
-        }
-
-        func bottomViewForIndex(_ index: Int) -> (any View)? {
-            return bottomView(index)
-        }
-
-        func shouldAnimateBottomViewForIndex(_ index: Int) -> Bool {
-            return shouldAnimateBottomViewForIndex(index)
-        }
-
-        func willDisplaySlideViewCell(_ slideViewCell: SlideCollectionViewCell, at index: Int) {
-            slideViewCell.backgroundImageView.tintColor = slideViewCell.traitCollection.userInterfaceStyle == .dark ?
-                MailResourcesAsset.backgroundSecondaryColor.color :
-                UserDefaults.shared.accentColor.secondary.color
-
-            if case .animation(let configuration) = slides[index].content,
-               colorUpdateNeededAtIndex.contains(index) {
-                slideViewCell.updateAnimationColors(configuration: configuration)
-                colorUpdateNeededAtIndex.remove(index)
+    private func themedContent(_ content: SlideContent) -> SlideContent {
+        guard case .animation(let configuration) = content else { return content }
+        return .animation(IKLottieConfiguration(
+            id: configuration.id,
+            filename: configuration.filename,
+            bundle: configuration.bundle,
+            animationType: configuration.animationType,
+            loopMode: configuration.loopMode,
+            contentMode: configuration.contentMode,
+            loopFrameStart: configuration.loopFrameStart,
+            loopFrameEnd: configuration.loopFrameEnd,
+            lottieConfiguration: configuration.lottieConfiguration
+        ) { animationView in
+            animationView.traitCollection.performAsCurrent {
+                animationView.applyOnboardingColors(configuration: configuration)
             }
-        }
-
-        func invalidateColors() {
-            for i in 0 ..< slides.count {
-                colorUpdateNeededAtIndex.insert(i)
-            }
-        }
-
-        func currentIndexChanged(newIndex: Int) {
-            DispatchQueue.main.async { [weak self] in
-                self?.selectedSlide.wrappedValue = newIndex
-            }
-        }
+        })
     }
 }

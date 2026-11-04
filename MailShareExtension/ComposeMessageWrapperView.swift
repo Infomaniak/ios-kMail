@@ -108,8 +108,8 @@ struct ComposeMessageWrapperView: View {
 extension Slide {
     static var pleaseLogin =
         Slide(
-            backgroundImage: MailResourcesAsset.onboardingBackground1.image,
-            backgroundImageTintColor: UserDefaults.shared.accentColor.secondary.color,
+            backgroundImage: MailResourcesAsset.onboardingBackground1.swiftUIImage,
+            backgroundImageTintColor: UserDefaults.shared.accentColor.secondary.swiftUIColor,
             content: .animation(IKLottieConfiguration(
                 id: 1,
                 filename: "illu_onboarding_1",
@@ -139,7 +139,6 @@ struct PleaseLoginView: View {
             .padding(.horizontal, value: .large)
             .padding(.bottom, IKPadding.onBoardingBottomButtons)
         }
-        .ignoresSafeArea()
     }
 }
 
