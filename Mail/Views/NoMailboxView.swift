@@ -26,9 +26,9 @@ import SwiftUI
 struct NoMailboxView: View {
     @State private var isShowingLoginView = false
 
-    private let slide = Slide(backgroundImage: MailResourcesAsset.onboardingBackground3.image,
-                              backgroundImageTintColor: UserDefaults.shared.accentColor.secondary.color,
-                              content: .illustration(MailResourcesAsset.noMailbox.image),
+    private let slide = Slide(backgroundImage: MailResourcesAsset.onboardingBackground3.swiftUIImage,
+                              backgroundImageTintColor: UserDefaults.shared.accentColor.secondary.swiftUIColor,
+                              content: .illustration(MailResourcesAsset.noMailbox.swiftUIImage),
                               bottomView: OnboardingTextView(
                                   title: MailResourcesStrings.Localizable.noMailboxTitle,
                                   description: MailResourcesStrings.Localizable.noMailboxDescription
@@ -45,7 +45,6 @@ struct NoMailboxView: View {
             .padding(.horizontal, value: .large)
             .padding(.bottom, IKPadding.onBoardingBottomButtons)
         }
-        .ignoresSafeArea()
         .matomoView(view: ["NoMailboxView"])
         .fullScreenCover(isPresented: $isShowingLoginView) {
             SingleOnboardingView()
