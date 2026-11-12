@@ -47,7 +47,7 @@ struct WaveView<BottomView: View>: View {
             Slide(
                 backgroundImage: slide.backgroundImage,
                 backgroundImageTintColor: backgroundTintColor,
-                content: slide.content,
+                content: themedContent(slide.content),
                 bottomView: slide.bottomView
             )
         }
@@ -78,7 +78,6 @@ struct WaveView<BottomView: View>: View {
             configuration: OnboardingConfiguration(
                 headerImage: headerImage,
                 slides: themedSlides,
-                pageIndicatorColor: accentColor.primary.swiftUIColor,
                 isScrollEnabled: isScrollEnabled,
                 dismissHandler: dismissHandler,
                 isPageIndicatorHidden: isPageIndicatorHidden
@@ -87,6 +86,23 @@ struct WaveView<BottomView: View>: View {
             shouldAnimateBottomViewForIndex: shouldAnimateBottomViewForIndex,
             bottomView: bottomView
         )
+        .tint(accentColor.primary.swiftUIColor)
     }
 
+    private func themedContent(_ content: SlideContent) -> SlideContent {
+        guard case .animation(let configuration) = content, configuration.animationType == .dotLottie else { return content }
+        let palette = accentColor == .pink ? "pink" : "default"
+        let appearance = colorScheme == .dark ? "dark" : "light"
+        return .animation(IKLottieConfiguration(
+            id: configuration.id,
+            filename: configuration.filename,
+            bundle: configuration.bundle,
+            animationType: .dotLottie,
+            loopMode: configuration.loopMode,
+            contentMode: configuration.contentMode,
+            loopFrameStart: configuration.loopFrameStart,
+            loopFrameEnd: configuration.loopFrameEnd,
+            themeId: "\(palette)-\(appearance)"
+        ))
+    }
 }

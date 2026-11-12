@@ -1,5 +1,5 @@
 {
-  "originHash" : "5bcd8ddd1d44a6c7eabcfacc38e74c33d03ca63aee98a469d9ff09f3caeaa797",
+  "originHash" : "56e67e4178527f00cb9c28e4da49d9ab9ee80507d3cf4b55ab6771cb1061738b",
   "pins" : [
     {
       "identity" : "alamofire",
@@ -132,8 +132,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/Infomaniak/ios-onboarding",
       "state" : {
-        "branch" : "refactor/swiftui",
-        "revision" : "2f3e20b34c6bce182dcf11b4c2f283917bf6b7be"
+        "branch" : "refactor/swiftui/example-docs",
+        "revision" : "37b55e5aadbb2ae7df729391804ff127af59d370"
       }
     },
     {
