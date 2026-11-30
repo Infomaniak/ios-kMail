@@ -37,9 +37,15 @@ appId: com.infomaniak.mail
 - tapOn: "Menu"
 - tapOn: "Drafts"
 
-- extendedWaitUntil:
-    visible: ${".*" + output.body + ".*"}
-    timeout: 30000
+- repeat:
+    times: 5
+    while:
+      notVisible: ${".*" + output.body + ".*"}
+    commands:
+      - swipe:
+          direction: DOWN
+      - waitForAnimationToEnd:
+          timeout: 10000
 
 - tapOn: ${".*" + output.body + ".*"}
 

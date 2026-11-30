@@ -35,7 +35,15 @@ appId: com.infomaniak.mail
 
 - runFlow: "subflows/newMessage.yaml"
 
-- assertVisible: ${".*" + output.subject + ".*"}
+- repeat:
+    times: 5
+    while:
+      notVisible: ${".*" + output.subject + ".*"}
+    commands:
+      - swipe:
+          direction: DOWN
+      - waitForAnimationToEnd:
+          timeout: 10000
 
 - swipe:
     from:

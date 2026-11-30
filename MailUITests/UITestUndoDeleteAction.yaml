@@ -35,18 +35,29 @@ appId: com.infomaniak.mail
 
 - runFlow: "subflows/newMessage.yaml"
 
+- repeat:
+    times: 5
+    while:
+      notVisible: ${".*" + output.subject + ".*"}
+    commands:
+      - swipe:
+          direction: DOWN
+      - waitForAnimationToEnd:
+          timeout: 10000
+
 - runFlow: "subflows/deleteMail.yaml"
 
 - tapOn: "Cancel"
 
-- swipe:
-    start: "50%, 35%"
-    end: "50%, 75%"
-    duration: 500
-
-- extendedWaitUntil:
-    visible: ${".*" + output.subject + ".*"}
-    timeout: 10000
+- repeat:
+    times: 5
+    while:
+      notVisible: ${".*" + output.subject + ".*"}
+    commands:
+      - swipe:
+          direction: DOWN
+      - waitForAnimationToEnd:
+          timeout: 10000
 
 - runFlow: "subflows/deleteMail.yaml"
 
