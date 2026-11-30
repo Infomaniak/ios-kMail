@@ -33,7 +33,7 @@ jobs:
           MAESTRO_PASSWORD: ${{ secrets.UITEST_ACCOUNT_PASSWORD }}
           MAESTRO_DRIVER_STARTUP_TIMEOUT: 180000
         run: |
-            DEVICE_MODEL="iPhone-18-Pro"
+            DEVICE_MODEL="${SIMULATOR_MODEL// /-}"
             DEVICE_OS="iOS-27-2"
             MAJOR=$(echo "$DEVICE_OS" | cut -d- -f2)
             DEVICE_NAME="Maestro_IOS_${DEVICE_MODEL}_${MAJOR}"
@@ -47,6 +47,5 @@ jobs:
             echo "tuist version: $(tuist version 2>/dev/null || echo 'not found')"
 
             xcrun simctl bootstatus "$UDID" -b
-            export DEVELOPER_DIR="$(cd "$DEVELOPER_DIR" && pwd -P)"
             tuist run --device "$DEVICE_NAME" --os 27.2 --configuration Debug "Infomaniak Mail"
             maestro --device "$UDID" test --config MailUITests/config.yaml MailUITests/

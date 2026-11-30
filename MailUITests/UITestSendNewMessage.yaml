@@ -38,7 +38,7 @@ appId: com.infomaniak.mail
     direction: DOWN
 
 - extendedWaitUntil:
-    visible: ${output.subject}
+    visible: ${".*" + output.subject + ".*"}
     timeout: 30000
 
 - runFlow: "subflows/deleteMail.yaml"
