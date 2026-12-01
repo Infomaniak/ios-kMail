@@ -144,7 +144,7 @@ public extension MailboxManager {
 
         if folder.role == .inbox {
             guard !Task.isCancelled else { return }
-            await unsnoozeThreadsWithNewMessage(in: folder)
+            await unsnoozeThreadsWithNewMessage(in: folder, newShortUids: [])
         }
     }
 
@@ -553,40 +553,18 @@ public extension MailboxManager {
 
     // MARK: - Handle snoozed threads
 
-    private func unsnoozeThreadsWithNewMessage(in folder: Folder, newShortUids: [String] = []) async {
-        guard !Task.isCancelled, UserDefaults.shared.threadMode == .conversation else { return }
-
-        let isSent = folder.role == .sent
-        let messages: [Message]
-        if isSent {
-            let sentUids = newShortUids.map { computeLongMessageUid(shortUid: $0, in: folder) }
-            let sentMessages = fetchResults(ofType: Message.self) { $0.where { $0.uid.in(sentUids) } }
-            let repliedMessageIds = Set(sentMessages
-                .filter { !$0.isDraft && !$0.scheduled && !$0.isReaction }
-                .flatMap { $0.inReplyTo?.parseMessageIds() ?? [] })
-            guard !repliedMessageIds.isEmpty else { return }
-
-            let snoozedMessages = fetchResults(ofType: Message.self) { partial in
-                partial.where { $0.snoozeState == .snoozed && $0.snoozeUuid != nil && $0.snoozeEndDate != nil }
-                    .filter("messageId IN %@", Array(repliedMessageIds))
-            }.freeze()
-            messages = Array(snoozedMessages)
-        } else {
-            let frozenThreadsToUnsnooze = fetchResults(ofType: Thread.self) { partial in
-                partial.where { thread in
-                    let isInFolder = thread.folderId == folder.remoteId
-                    let isSnoozed = thread.snoozeState == .snoozed && thread.snoozeUuid != nil && thread.snoozeEndDate != nil
-                    let isLastMessageFromFolderNotSnoozed = !thread.isLastMessageFromFolderSnoozed
-
-                    return isInFolder && isSnoozed && isLastMessageFromFolderNotSnoozed
-                }
-            }.freeze()
-            messages = frozenThreadsToUnsnooze.compactMap { thread in
-                guard thread.lastMessageFromFolder?.isSnoozed == false else { return nil }
-                return thread.messages.last(where: \.isSnoozed)
-            }
+    private func unsnoozeThreadsWithNewMessage(in folder: Folder, newShortUids: [String]) async {
+        guard !Task.isCancelled, UserDefaults.shared.threadMode == .conversation else {
+            return
         }
-        guard !messages.isEmpty else { return }
+
+        let messages = folder.role == .sent
+            ? messagesToUnsnoozeFromSent(in: folder, newShortUids: newShortUids)
+            : messagesToUnsnoozeFromInbox(in: folder)
+
+        guard !messages.isEmpty else {
+            return
+        }
 
         let unsnoozedMessages: [String] = await messages.concurrentCompactMap(
             customConcurrency: Self.maxParallelUnsnooze
@@ -605,11 +583,49 @@ public extension MailboxManager {
             }
         }
 
-        guard !Task.isCancelled, !unsnoozedMessages.isEmpty else { return }
+        guard !Task.isCancelled, !unsnoozedMessages.isEmpty else {
+            return
+        }
+
         Task {
             guard let snoozedFolder = getFolder(with: .snoozed)?.freezeIfNeeded() else { return }
             await refreshFolderContent(snoozedFolder)
         }
+    }
+
+    private func messagesToUnsnoozeFromInbox(in folder: Folder) -> [Message] {
+        let frozenThreadsToUnsnooze = fetchResults(ofType: Thread.self) { partial in
+            partial.where { thread in
+                let isInFolder = thread.folderId == folder.remoteId
+                let isSnoozed = thread.snoozeState == .snoozed && thread.snoozeUuid != nil && thread.snoozeEndDate != nil
+                let isLastMessageFromFolderNotSnoozed = !thread.isLastMessageFromFolderSnoozed
+
+                return isInFolder && isSnoozed && isLastMessageFromFolderNotSnoozed
+            }
+        }.freeze()
+
+        return frozenThreadsToUnsnooze.compactMap { thread in
+            guard thread.lastMessageFromFolder?.isSnoozed == false else { return nil }
+            return thread.messages.last(where: \.isSnoozed)
+        }
+    }
+
+    private func messagesToUnsnoozeFromSent(in folder: Folder, newShortUids: [String]) -> [Message] {
+        let sentUids = newShortUids.map { computeLongMessageUid(shortUid: $0, in: folder) }
+
+        let sentMessages = fetchResults(ofType: Message.self) { $0.where { $0.uid.in(sentUids) } }
+        let repliedMessageIds = Set(sentMessages
+            .filter { !$0.isDraft && !$0.scheduled && !$0.isReaction }
+            .flatMap { $0.inReplyTo?.parseMessageIds() ?? [] })
+
+        guard !repliedMessageIds.isEmpty else { return [] }
+
+        let snoozedMessages = fetchResults(ofType: Message.self) { partial in
+            partial
+                .where { $0.snoozeState == .snoozed && $0.snoozeUuid != nil && $0.snoozeEndDate != nil }
+                .filter("messageId IN %@", Array(repliedMessageIds))
+        }.freeze()
+        return Array(snoozedMessages)
     }
 
     private func manuallyUnsnoozeThreadInRealm(thread: Thread) {
