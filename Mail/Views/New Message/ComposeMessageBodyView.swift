@@ -100,26 +100,29 @@ struct ComposeMessageBodyView: View {
                 AddLinkView(selectionLink: .empty, actionHandler: didCreateLink)
             }
             #endif
-            AttachmentsHeaderView()
-            RichHTMLEditor(html: $draftBody,
-                           selection: $selectedText,
-                           textAttributes: textAttributes,
-                           spellCheckEnabled: !isEnvironmentCatalyst,
-                           autoCorrectEnabled: !isEnvironmentCatalyst)
-                .customMenuActions(Self.customMenuActions)
-                .focused($focusedField, equals: .editor)
-                .onEditorLoaded(perform: editorDidLoad)
-                .editorCSS(customCSS)
-                .introspectEditor(perform: setupEditor)
-                .onJavaScriptFunctionFail(perform: reportJavaScriptError)
-                .mailCustomAlert(item: $isShowingLink) { link in
-                    AddLinkView(selectionLink: link, actionHandler: didCreateLink)
-                }
 
-                .sheet(isPresented: $isShowingFileSelection) {
-                    DocumentPicker(pickerType: .selectContent([.item], didPickDocument))
-                        .ignoresSafeArea()
-                }
+            AttachmentsHeaderView()
+
+            RichHTMLEditor(
+                html: $draftBody,
+                selection: $selectedText,
+                textAttributes: textAttributes,
+                spellCheckEnabled: !isEnvironmentCatalyst,
+                autoCorrectEnabled: !isEnvironmentCatalyst
+            )
+            .customMenuActions(Self.customMenuActions)
+            .focused($focusedField, equals: .editor)
+            .onEditorLoaded(perform: editorDidLoad)
+            .editorCSS(customCSS)
+            .introspectEditor(perform: setupEditor)
+            .onJavaScriptFunctionFail(perform: reportJavaScriptError)
+            .mailCustomAlert(item: $isShowingLink) { link in
+                AddLinkView(selectionLink: link, actionHandler: didCreateLink)
+            }
+            .sheet(isPresented: $isShowingFileSelection) {
+                DocumentPicker(pickerType: .selectContent([.item], didPickDocument))
+                    .ignoresSafeArea()
+            }
         }
     }
 
