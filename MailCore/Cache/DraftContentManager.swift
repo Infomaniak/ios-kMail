@@ -434,7 +434,26 @@ extension DraftContentManager {
         let styleElementsFromHead = try head.getElementsByTag("style").array()
         try body.insertChildren(0, styleElementsFromHead)
 
-        return try body.html()
+        let scopeClass = Constants.scopedStyleHTMLClassPrefix + String(format: "%016llx", UInt64.random(in: .min ... .max))
+        try scopeStyles(of: body, with: ".\(scopeClass)")
+
+        return try "<div class=\"\(scopeClass)\">\(body.html())</div>"
+    }
+
+    private func scopeStyles(of element: Element, with scopeSelector: String) throws {
+        let scoper = CSSScoper(scopeSelector: scopeSelector)
+        for style in try element.getElementsByTag("style").array() {
+            let type = try style.attr("type").lowercased()
+            let css = scoper.scope(style.data())
+
+            guard (type.isEmpty || type == "text/css") && !css.isEmpty else {
+                try style.remove()
+                continue
+            }
+
+            style.empty()
+            try style.appendChild(DataNode(Array(css.utf8), []))
+        }
     }
 }
 

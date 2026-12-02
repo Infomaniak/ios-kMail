@@ -131,6 +131,8 @@ public enum Constants {
     public static let forwardRoot = "<div class=\"\(forwardQuoteHTMLClass)\">"
     public static let replyRoot = "<div class=\"\(replyQuoteHTMLClass)\">"
 
+    public static let scopedStyleHTMLClassPrefix = "ik-mail-style-"
+
     public static let editorFirstLines = "<div><br></div><div><br></div>"
 
     public static func globallyResignFirstResponder() {

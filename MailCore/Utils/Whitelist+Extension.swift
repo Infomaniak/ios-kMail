@@ -57,6 +57,7 @@ extension Whitelist {
                     "var"
                 )
                 .addAttributes(":all", "class", "dir", "id", "style")
+                .addAttributes("style", "media")
                 .addAttributes("a", "name", "data-ik-mention-ref", "contenteditable")
                 .addProtocols("a", "href", "http", "https", "mailto", "tel", "geo")
                 .removeProtocols("a", "href", "ftp")
