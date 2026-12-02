@@ -45,6 +45,7 @@ extension Slide {
                     id: 1,
                     filename: "illu_onboarding_1",
                     bundle: MailResourcesResources.bundle,
+                    animationType: .dotLottie,
                     loopFrameStart: 54,
                     loopFrameEnd: 138,
                     lottieConfiguration: .init(renderingEngine: .mainThread)
@@ -58,6 +59,7 @@ extension Slide {
                     id: 2,
                     filename: "illu_onboarding_2",
                     bundle: MailResourcesResources.bundle,
+                    animationType: .dotLottie,
                     loopFrameStart: 108,
                     loopFrameEnd: 253,
                     lottieConfiguration: .init(renderingEngine: .mainThread)
@@ -74,6 +76,7 @@ extension Slide {
                     id: 3,
                     filename: "illu_onboarding_3",
                     bundle: MailResourcesResources.bundle,
+                    animationType: .dotLottie,
                     loopFrameStart: 111,
                     loopFrameEnd: 187,
                     lottieConfiguration: .init(renderingEngine: .mainThread)
@@ -90,6 +93,7 @@ extension Slide {
                     id: 4,
                     filename: "illu_onboarding_4",
                     bundle: MailResourcesResources.bundle,
+                    animationType: .dotLottie,
                     loopFrameStart: 127,
                     loopFrameEnd: 236,
                     lottieConfiguration: .init(renderingEngine: .mainThread)
@@ -241,6 +245,15 @@ final class LoginHandler: InfomaniakLoginDelegate, ObservableObject {
 extension SlideCollectionViewCell {
     func updateAnimationColors(configuration: IKLottieConfiguration) {
         guard case .airbnbLottieAnimationView(let animation, _) = illustrationAnimationViewContent else { return }
+
+        if animation.animation == nil {
+            animation.animationLoaded = { [weak self] animationView, _ in
+                animationView.animationLoaded = nil
+                self?.updateAnimationColors(configuration: configuration)
+            }
+            return
+        }
+
         IlluColors.onBoardingAllColors.forEach { $0.applyColors(to: animation) }
 
         if configuration.id == 2 || configuration.id == 3 || configuration.id == 4 {

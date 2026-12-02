@@ -114,6 +114,7 @@ extension Slide {
                 id: 1,
                 filename: "illu_onboarding_1",
                 bundle: MailResourcesResources.bundle,
+                animationType: .dotLottie,
                 loopFrameStart: 54,
                 loopFrameEnd: 138,
                 lottieConfiguration: .init(renderingEngine: .mainThread)
