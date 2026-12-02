@@ -49,6 +49,7 @@ struct ThreadListCellContextMenu: ViewModifier {
     @ModalState private var destructiveAlert: DestructiveActionAlertState?
     @ModalState private var messagesToSnooze: [Message]?
     @ModalState private var messagesToDownload: [Message]?
+    @ModalState private var sharedMailLink: IdentifiableURL?
 
     let originFolder: Folder?
     let multipleSelectionViewModel: MultipleSelectionViewModel
@@ -124,10 +125,11 @@ struct ThreadListCellContextMenu: ViewModifier {
                     ForEach(listActions) { action in
                         if action == .shareMailLink, mailboxManager.mailbox.canShareMailLink,
                            let message = myThread.messages.last {
-                            ShareLink(
-                                item: LazyMailShareLink(message: message, mailboxManager: mailboxManager),
-                                preview: SharePreview(action.title)
-                            ) {
+                            ShareMailLinkButton(
+                                sharedMailLink: $sharedMailLink,
+                                message: message.freezeIfNeeded(),
+                                mailboxManager: mailboxManager
+                            ) { _ in
                                 Label(Action.shareMailLink.title, asset: Action.shareMailLink.icon)
                             }
                         } else {
@@ -187,6 +189,7 @@ struct ThreadListCellContextMenu: ViewModifier {
                 initialDate: initialSnoozedDate,
                 folder: originFolder?.freezeIfNeeded()
             )
+            .mailLinkActivitySheet(item: $sharedMailLink)
     }
 
     private func performAction(for action: Action, thread: Thread) {

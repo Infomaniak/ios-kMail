@@ -1,6 +1,6 @@
 /*
  Infomaniak Mail - iOS App
- Copyright (C) 2025 Infomaniak Network SA
+ Copyright (C) 2026 Infomaniak Network SA
 
  This program is free software: you can redistribute it and/or modify
  it under the terms of the GNU General Public License as published by
@@ -16,21 +16,18 @@
  along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
-import CoreTransferable
-import Foundation
-import MailCore
+import SwiftUI
 
-struct LazyMailShareLink: Transferable {
-    private struct InvalidLinkError: Error {}
+public struct ActivityView: UIViewControllerRepresentable {
+    let activityItems: [Any]
 
-    let message: Message
-    let mailboxManager: MailboxManager
-
-    static var transferRepresentation: some TransferRepresentation {
-        ProxyRepresentation { (item: LazyMailShareLink) async throws -> URL in
-            let result = try await item.mailboxManager.apiFetcher.shareMailLink(message: item.message)
-            guard let url = URL(string: result.url) else { throw InvalidLinkError() }
-            return url
-        }
+    public init(activityItems: [Any]) {
+        self.activityItems = activityItems
     }
+
+    public func makeUIViewController(context: Context) -> UIActivityViewController {
+        return UIActivityViewController(activityItems: activityItems, applicationActivities: nil)
+    }
+
+    public func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
 }
