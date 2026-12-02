@@ -18,7 +18,9 @@
 
 appId: com.infomaniak.mail
 ---
-- tapOn: "New message"
+- tapOn:
+    text: "New message"
+    waitToSettleTimeoutMs: 3000
 
 - runFlow:
     when:
@@ -40,7 +42,9 @@ appId: com.infomaniak.mail
     waitToSettleTimeoutMs: 1000
 - inputText: "${output.subject}"
 
-- tapOn: "Send"
+- tapOn:
+    text: "Send"
+    waitToSettleTimeoutMs: 3000
 
 - runFlow:
     when:

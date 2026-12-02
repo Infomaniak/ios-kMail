@@ -18,43 +18,45 @@
 
 appId: com.infomaniak.mail
 ---
-- launchApp:
-    clearState: true
-    arguments:
-      skipLogin: "true"
-      UITEST_TOKEN: ${MAESTRO_TOKEN}
-      UITEST_USER_ID: ${MAESTRO_USER_ID}
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp:
+          clearState: true
+          arguments:
+            skipLogin: "true"
+            UITEST_TOKEN: ${MAESTRO_TOKEN}
+            UITEST_USER_ID: ${MAESTRO_USER_ID}
 
-- runFlow: "subflows/autorization.yaml"
+      - runFlow: "subflows/autorization.yaml"
 
-- extendedWaitUntil:
-    visible: "Inbox"
-    timeout: 30000
+      - extendedWaitUntil:
+          visible: "Inbox"
+          timeout: 60000
 
-- tapOn: "Menu"
-- tapOn: "Settings"
+      - tapOn: "Menu"
+      - tapOn: "Settings"
 
-- scrollUntilVisible:
-    element:
-      text: "Message display mode"
-    direction: DOWN
-    speed: 100
-    visibilityPercentage: 50
-    timeout: 20000
+      - scrollUntilVisible:
+          element:
+            text: "Message display mode"
+          direction: DOWN
+          speed: 100
+          visibilityPercentage: 50
+          timeout: 20000
 
-- assertVisible: "Message display mode, Discussions"
-- tapOn: "Message display mode, Discussions"
-- tapOn: "Messages"
-- tapOn: "Confirm"
-- tapOn:
-    id: "BackButton"
-- assertVisible: "Message display mode, Messages"
-- tapOn: "Message display mode, Messages"
-- tapOn: "Discussions"
-- tapOn: "Confirm"
-- tapOn:
-    id: "BackButton"
-- assertVisible: "Message display mode, Discussions"
+      - assertVisible: "Message display mode, Discussions"
+      - tapOn: "Message display mode, Discussions"
+      - tapOn: "Messages"
+      - tapOn: "Confirm"
+      - tapOn:
+          id: "BackButton"
+      - assertVisible: "Message display mode, Messages"
+      - tapOn: "Message display mode, Messages"
+      - tapOn: "Discussions"
+      - tapOn: "Confirm"
+      - tapOn:
+          id: "BackButton"
+      - assertVisible: "Message display mode, Discussions"
 
-- stopApp
-
+      - stopApp

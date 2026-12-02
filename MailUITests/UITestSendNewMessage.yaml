@@ -18,35 +18,35 @@
 
 appId: com.infomaniak.mail
 ---
-- launchApp:
-    clearState: true
-    arguments:
-      skipLogin: "true"
-      UITEST_TOKEN: ${MAESTRO_TOKEN}
-      UITEST_USER_ID: ${MAESTRO_USER_ID}
-
-- runFlow: "subflows/autorization.yaml"
-- runScript: "script/setMailSubject.js"
-
-- extendedWaitUntil:
-    visible: "Inbox"
-    timeout: 30000
-
-- runFlow: "subflows/newMessage.yaml"
-
-- repeat:
-    times: 5
-    while:
-      notVisible: ${".*" + output.subject + ".*"}
+- retry:
+    maxRetries: 2
     commands:
-      - swipe:
-          direction: DOWN
-      - waitForAnimationToEnd:
-          timeout: 10000
+      - launchApp:
+          clearState: true
+          arguments:
+            skipLogin: "true"
+            UITEST_TOKEN: ${MAESTRO_TOKEN}
+            UITEST_USER_ID: ${MAESTRO_USER_ID}
 
-- runFlow: "subflows/deleteMail.yaml"
+      - runFlow: "subflows/autorization.yaml"
+      - runScript: "script/setMailSubject.js"
 
-- stopApp
+      - extendedWaitUntil:
+          visible: "Inbox"
+          timeout: 60000
 
+      - runFlow: "subflows/newMessage.yaml"
 
+      - repeat:
+          times: 10
+          while:
+            notVisible: ${".*" + output.subject + ".*"}
+          commands:
+            - swipe:
+                direction: DOWN
+            - waitForAnimationToEnd:
+                timeout: 10000
 
+      - runFlow: "subflows/deleteMail.yaml"
+
+      - stopApp

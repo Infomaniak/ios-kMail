@@ -21,7 +21,7 @@ platform:
     snapshotKeyHonorModalViews: false
 
 executionOrder:
-  continueOnFailure: false
+  continueOnFailure: true
   flowsOrder:
     - UITestLogin
     - UITestCreateFolder

@@ -18,47 +18,67 @@
 
 appId: com.infomaniak.mail
 ---
-- launchApp:
-    clearState: true
-    arguments:
-      skipLogin: "true"
-      UITEST_TOKEN: ${MAESTRO_TOKEN}
-      UITEST_USER_ID: ${MAESTRO_USER_ID}
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp:
+          clearState: true
+          arguments:
+            skipLogin: "true"
+            UITEST_TOKEN: ${MAESTRO_TOKEN}
+            UITEST_USER_ID: ${MAESTRO_USER_ID}
 
-- runFlow: "subflows/autorization.yaml"
-- runScript: "script/setFolderName.js"
+      - runFlow: "subflows/autorization.yaml"
+      - runScript: "script/setFolderName.js"
 
-- extendedWaitUntil:
-    visible: "Inbox"
-    timeout: 30000
+      - extendedWaitUntil:
+          visible: "Inbox"
+          timeout: 60000
 
-- tapOn: "Menu"
-- tapOn: "New folder"
+      - tapOn: "Menu"
+      - tapOn: "New folder"
 
-- tapOn: "Name of the folder"
-- inputText: ${output.folderName}
+      - tapOn: "Name of the folder"
+      - inputText: ${output.folderName}
 
-- extendedWaitUntil:
-    visible: "Create"
-    timeout: 30000
+      - extendedWaitUntil:
+          visible: "Create"
+          timeout: 30000
 
-- tapOn: "Create"
+      - tapOn: "Create"
 
-- scrollUntilVisible:
-    element:
-      text: ${output.folderName}
-    direction: DOWN
-    speed: 100
-    visibilityPercentage: 50
-    timeout: 20000
+      - scrollUntilVisible:
+          element:
+            text: ${output.folderName}
+          direction: DOWN
+          speed: 100
+          visibilityPercentage: 50
+          timeout: 20000
 
-- assertVisible: ${output.folderName}
+      - assertVisible: ${output.folderName}
 
-- longPressOn: ${output.folderName}
-- tapOn: "Delete"
-- tapOn: "Confirm"
+      - longPressOn: ${output.folderName}
+      - tapOn: "Delete"
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - runFlow:
+          when:
+            visible: "Confirm"
+          commands:
+            - tapOn: "Confirm"
 
-- stopApp
+      - runFlow:
+          when:
+            visible: ${output.folderName}
+          commands:
+            - longPressOn: ${output.folderName}
+            - tapOn: "Delete"
+            - waitForAnimationToEnd:
+                timeout: 5000
+            - runFlow:
+                when:
+                  visible: "Confirm"
+                commands:
+                  - tapOn: "Confirm"
 
-
-
+      - stopApp

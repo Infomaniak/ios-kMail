@@ -44,6 +44,30 @@ appId: com.infomaniak.mail
           text: "Sign in"
           below: "Stay connected.*"
 
+- repeat:
+    times: 6
+    while:
+      visible: "Password *"
+    commands:
+      - runFlow:
+          when:
+            visible: "Not Now"
+          commands:
+            - tapOn: "Not Now"
+      - runFlow:
+          when:
+            visible: "Save Password"
+          commands:
+            - tapOn: "Save Password"
+      - waitForAnimationToEnd:
+          timeout: 5000
+
+- runFlow:
+    when:
+      visible: "Not Now"
+    commands:
+      - tapOn: "Not Now"
+
 - extendedWaitUntil:
     notVisible: "Password \\*"
     timeout: 30000

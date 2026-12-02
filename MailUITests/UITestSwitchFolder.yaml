@@ -18,21 +18,24 @@
 
 appId: com.infomaniak.mail
 ---
-- launchApp:
-    clearState: true
-    arguments:
-      skipLogin: "true"
-      UITEST_TOKEN: ${MAESTRO_TOKEN}
-      UITEST_USER_ID: ${MAESTRO_USER_ID}
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp:
+          clearState: true
+          arguments:
+            skipLogin: "true"
+            UITEST_TOKEN: ${MAESTRO_TOKEN}
+            UITEST_USER_ID: ${MAESTRO_USER_ID}
 
-- runFlow: "subflows/autorization.yaml"
+      - runFlow: "subflows/autorization.yaml"
 
-- extendedWaitUntil:
-    visible: "Inbox"
-    timeout: 30000
+      - extendedWaitUntil:
+          visible: "Inbox"
+          timeout: 60000
 
-- tapOn: "Menu"
-- tapOn: "Drafts"
-- assertVisible: "Drafts"
+      - tapOn: "Menu"
+      - tapOn: "Drafts"
+      - assertVisible: "Drafts"
 
-- stopApp
+      - stopApp

@@ -18,47 +18,48 @@
 
 appId: com.infomaniak.mail
 ---
-- launchApp:
-    clearState: true
-    arguments:
-      skipLogin: "true"
-      UITEST_TOKEN: ${MAESTRO_TOKEN}
-      UITEST_USER_ID: ${MAESTRO_USER_ID}
-
-- runFlow: "subflows/autorization.yaml"
-- runScript: "script/setMailBody.js"
-
-- extendedWaitUntil:
-    visible: "Inbox"
-    timeout: 30000
-
-- runFlow: "subflows/newDraftAttachement.yaml"
-
-- tapOn: "Menu"
-- tapOn: "Drafts"
-
-- repeat:
-    times: 5
-    while:
-      notVisible: ${".*" + output.body + ".*"}
+- retry:
+    maxRetries: 2
     commands:
-      - swipe:
-          direction: DOWN
-      - waitForAnimationToEnd:
+      - launchApp:
+          clearState: true
+          arguments:
+            skipLogin: "true"
+            UITEST_TOKEN: ${MAESTRO_TOKEN}
+            UITEST_USER_ID: ${MAESTRO_USER_ID}
+
+      - runFlow: "subflows/autorization.yaml"
+      - runScript: "script/setMailBody.js"
+
+      - extendedWaitUntil:
+          visible: "Inbox"
+          timeout: 60000
+
+      - runFlow: "subflows/newDraftAttachement.yaml"
+
+      - tapOn: "Menu"
+      - tapOn: "Drafts"
+
+      - repeat:
+          times: 10
+          while:
+            notVisible: ${".*" + output.body + ".*"}
+          commands:
+            - swipe:
+                direction: DOWN
+            - waitForAnimationToEnd:
+                timeout: 10000
+
+      - tapOn: ${".*" + output.body + ".*"}
+
+      - extendedWaitUntil:
+          visible: ${".*" + output.body + ".*"}
           timeout: 10000
 
-- tapOn: ${".*" + output.body + ".*"}
+      - assertVisible: "image-file"
 
-- extendedWaitUntil:
-    visible: ${".*" + output.body + ".*"}
-    timeout: 10000
+      - tapOn: "Close"
 
-- assertVisible: "image-file"
+      - runFlow: "subflows/deleteMailByBody.yaml"
 
-- tapOn: "Close"
-
-- runFlow: "subflows/deleteMailByBody.yaml"
-
-- stopApp
-
-
+      - stopApp

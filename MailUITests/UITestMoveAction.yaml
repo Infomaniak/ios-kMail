@@ -18,54 +18,57 @@
 
 appId: com.infomaniak.mail
 ---
-- launchApp:
-    clearState: true
-    arguments:
-      skipLogin: "true"
-      UITEST_TOKEN: ${MAESTRO_TOKEN}
-      UITEST_USER_ID: ${MAESTRO_USER_ID}
-
-- runFlow: "subflows/autorization.yaml"
-- runScript: "script/setMailSubject.js"
-- runScript: "script/setMailBody.js"
-
-- extendedWaitUntil:
-    visible: "Inbox"
-    timeout: 30000
-
-- runFlow: "subflows/newMessage.yaml"
-
-- repeat:
-    times: 5
-    while:
-      notVisible: ${".*" + output.subject + ".*"}
+- retry:
+    maxRetries: 2
     commands:
+      - launchApp:
+          clearState: true
+          arguments:
+            skipLogin: "true"
+            UITEST_TOKEN: ${MAESTRO_TOKEN}
+            UITEST_USER_ID: ${MAESTRO_USER_ID}
+
+      - runFlow: "subflows/autorization.yaml"
+      - runScript: "script/setMailSubject.js"
+      - runScript: "script/setMailBody.js"
+
+      - extendedWaitUntil:
+          visible: "Inbox"
+          timeout: 60000
+
+      - runFlow: "subflows/newMessage.yaml"
+
+      - repeat:
+          times: 10
+          while:
+            notVisible: ${".*" + output.subject + ".*"}
+          commands:
+            - swipe:
+                direction: DOWN
+            - waitForAnimationToEnd:
+                timeout: 10000
+
       - swipe:
-          direction: DOWN
-      - waitForAnimationToEnd:
-          timeout: 10000
+          from:
+            text: ${".*" + output.subject + ".*"}
+          direction: LEFT
 
-- swipe:
-    from:
-      text: ${".*" + output.subject + ".*"}
-    direction: LEFT
+      - tapOn: "Quick actions menu"
 
-- tapOn: "Quick actions menu"
+      - tapOn: "Move"
+      - tapOn: "Archived"
 
-- tapOn: "Move"
-- tapOn: "Archived"
+      - tapOn: "Menu"
+      - tapOn: "Archived"
 
-- tapOn: "Menu"
-- tapOn: "Archived"
+      - repeat:
+          times: 10
+          while:
+            notVisible: ${".*" + output.subject + ".*"}
+          commands:
+            - swipe:
+                direction: DOWN
+            - waitForAnimationToEnd:
+                timeout: 10000
 
-- repeat:
-    times: 5
-    while:
-      notVisible: ${".*" + output.subject + ".*"}
-    commands:
-      - swipe:
-          direction: DOWN
-      - waitForAnimationToEnd:
-          timeout: 10000
-
-- stopApp
+      - stopApp

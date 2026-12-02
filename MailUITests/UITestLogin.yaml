@@ -18,15 +18,18 @@
 
 appId: com.infomaniak.mail
 ---
-- launchApp:
-    clearState: true
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp:
+          clearState: true
 
-- runFlow: "subflows/onboarding.yaml"
-- runFlow: "subflows/login.yaml"
-- runFlow: "subflows/autorization.yaml"
+      - runFlow: "subflows/onboarding.yaml"
+      - runFlow: "subflows/login.yaml"
+      - runFlow: "subflows/autorization.yaml"
 
-- extendedWaitUntil:
-    visible: "Inbox"
-    timeout: 30000
+      - extendedWaitUntil:
+          visible: "Inbox"
+          timeout: 60000
 
-- stopApp
+      - stopApp

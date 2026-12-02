@@ -18,7 +18,9 @@
 
 appId: com.infomaniak.mail
 ---
-- tapOn: "New message"
+- tapOn:
+    text: "New message"
+    waitToSettleTimeoutMs: 3000
 
 - runFlow:
     when:
@@ -38,7 +40,9 @@ appId: com.infomaniak.mail
 - assertVisible: "image-file"
 - assertVisible: ${".*" + output.body + ".*"}
 
-- tapOn: "Close"
+- tapOn:
+    text: "Close"
+    waitToSettleTimeoutMs: 3000
 
 - runFlow:
     when:
