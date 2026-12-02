@@ -1323,7 +1323,7 @@
 "otherOrganisation" = "Other";
 
 /* loco:6a841baa8198b32fb703edc2 */
-"pasteAdjustStyleAction" = "Paste and adjust the style";
+"pasteAdjustStyleAction" = "Paste and match style";
 
 /* loco:62c424189aacc248962d6224 */
 "pickerNoSelection" = "No selection";
