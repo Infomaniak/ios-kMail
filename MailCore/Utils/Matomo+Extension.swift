@@ -102,6 +102,22 @@ public extension MatomoUtils.EventCategory {
 // MARK: - Helpers
 
 public extension MatomoUtils {
+    static func bulkEventName(name: String, numberOfItems: Int) -> String {
+        let prefix = numberOfItems == 1 ? "bulkSingle" : "bulk"
+        let actionName = name.prefix(1).uppercased() + name.dropFirst()
+        return "\(prefix)\(actionName)"
+    }
+
+    func trackBulkEventPreservingCase(eventWithCategory category: MatomoUtils.EventCategory,
+                                      name: String,
+                                      numberOfItems: Int) {
+        track(
+            eventWithCategory: category,
+            name: Self.bulkEventName(name: name, numberOfItems: numberOfItems),
+            value: Float(numberOfItems)
+        )
+    }
+
     func trackSendMessage(draft: Draft, sentWithExternals: Bool) {
         track(eventWithCategory: .newMessage, name: draft.scheduleDate == nil ? "sendMail" : "scheduleDraft")
 
@@ -124,17 +140,52 @@ public extension MatomoUtils {
         }
     }
 
-    func trackThreadBottomSheetAction(action: Action, origin: ActionOrigin, numberOfItems: Int, isMultipleSelection: Bool) {
-        let category: MatomoUtils
-            .EventCategory = (origin.type == .floatingPanelListAction(source: .message) || origin
-                .type == .floatingPanelQuickAction(source: .message))
-            ? .bottomSheetMessageActions
-            : .bottomSheetThreadActions
+    func trackBulkAction(_ action: Action, category: MatomoUtils.EventCategory, numberOfItems: Int) {
+        trackBulkEventPreservingCase(eventWithCategory: category, name: action.bulkMatomoName, numberOfItems: numberOfItems)
+    }
 
-        if isMultipleSelection {
-            trackBulkEvent(eventWithCategory: category, name: action.matomoName, numberOfItems: numberOfItems)
+    func trackThreadBottomSheetAction(action: Action, origin: ActionOrigin, selectedThreadsCount: Int?) {
+        let category: MatomoUtils.EventCategory = switch origin.type {
+        case .floatingPanelQuickAction(source: .replyMenu):
+            .replyBottomSheet
+        case .floatingPanelListAction(source: .message),
+             .floatingPanelQuickAction(source: .message),
+             .euriaActions(source: .message):
+            .bottomSheetMessageActions
+        default:
+            .bottomSheetThreadActions
+        }
+
+        if let selectedThreadsCount {
+            trackBulkEventPreservingCase(
+                eventWithCategory: category,
+                name: action.bulkMatomoName,
+                numberOfItems: selectedThreadsCount
+            )
         } else {
-            track(eventWithCategory: category, name: action.matomoName)
+            let value: Float? = switch action {
+            case .markAsRead:
+                1
+            case .markAsUnread:
+                0
+            default:
+                nil
+            }
+            track(eventWithCategory: category, name: action.matomoName, value: value)
+        }
+    }
+}
+
+extension Action {
+    /// Bulk events distinguish read from unread, unlike the non-bulk `markAsSeen` event which is kept as is
+    var bulkMatomoName: String {
+        switch self {
+        case .markAsRead:
+            return "markAsRead"
+        case .markAsUnread:
+            return "markAsUnread"
+        default:
+            return matomoName
         }
     }
 }

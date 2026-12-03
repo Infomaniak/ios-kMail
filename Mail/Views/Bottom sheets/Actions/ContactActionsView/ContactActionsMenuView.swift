@@ -26,10 +26,13 @@ import MailCoreUI
 import SwiftUI
 
 struct ContactActionsMenuView<Content: View>: View {
+    @LazyInjectService private var matomo: MatomoUtils
+
     @EnvironmentObject private var mailboxManager: MailboxManager
 
     let recipient: Recipient
     let bimi: Bimi?
+    let matomoName: String
     @ViewBuilder let label: () -> Content
 
     private var actions: [Action] {
@@ -55,11 +58,16 @@ struct ContactActionsMenuView<Content: View>: View {
         } label: {
             label()
         }
+        // TapGesture never fires on a Menu (verified on iOS 27.2); a zero-distance drag does, without blocking the menu
+        .simultaneousGesture(DragGesture(minimumDistance: 0).onEnded { value in
+            guard abs(value.translation.width) < 10, abs(value.translation.height) < 10 else { return }
+            matomo.track(eventWithCategory: .message, name: matomoName)
+        })
     }
 }
 
 #Preview {
-    ContactActionsMenuView(recipient: PreviewHelper.sampleRecipient1, bimi: nil) {
+    ContactActionsMenuView(recipient: PreviewHelper.sampleRecipient1, bimi: nil, matomoName: "selectRecipient") {
         Text(PreviewHelper.sampleRecipient1.name)
     }
     .environmentObject(PreviewHelper.sampleMailboxManager)

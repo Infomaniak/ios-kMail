@@ -31,6 +31,7 @@ extension View {
 }
 
 struct LargeToolbarModifier: ViewModifier {
+    @LazyInjectService private var matomo: MatomoUtils
     @Environment(\.currentUser) private var currentUser
 
     @EnvironmentObject private var mailboxManager: MailboxManager
@@ -238,11 +239,12 @@ struct LargeToolbarModifier: ViewModifier {
                 folder: frozenFolder?.freezeIfNeeded()
             )
             .euriaFloatingPanel(
+                source: .messageList,
                 message: $messageToProcessWithEuria,
                 noReplyAlert: $noReplyAlert,
                 mailboxManager: mailboxManager
             )
-            .mailLinkActivitySheet(item: $sharedMailLink)
+            .mailLinkActivitySheet(item: $sharedMailLink, onDismiss: didShareMailLink)
     }
 
     @ToolbarContentBuilder
@@ -503,7 +505,6 @@ struct LargeToolbarModifier: ViewModifier {
     }
 
     private func didTap(action: Action) {
-        @InjectService var matomo: MatomoUtils
         matomo.track(eventWithCategory: .threadActions, name: action.matomoName)
 
         var origin: ActionOrigin
@@ -530,6 +531,10 @@ struct LargeToolbarModifier: ViewModifier {
                 )
             }
         }
+    }
+
+    private func didShareMailLink() {
+        matomo.track(eventWithCategory: .threadActions, name: Action.shareMailLink.matomoName)
     }
 
     private func canPerformAction(_ action: Action) -> Bool {

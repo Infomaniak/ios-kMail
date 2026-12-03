@@ -31,6 +31,7 @@ import SwiftUI
 import TipKit
 
 struct MessageBodyContentView: View {
+    @LazyInjectService private var matomo: MatomoUtils
     @LazyInjectService private var snackbarPresenter: IKSnackBarPresentable
 
     @Environment(\.currentUser) private var currentUser
@@ -158,6 +159,7 @@ struct MessageBodyContentView: View {
             image: actionImage(for: .writeEmailAction),
             isDisabled: !canSendEmails
         ) {
+            matomo.track(eventWithCategory: .contactActions, name: Action.writeEmailAction.matomoName)
             mainViewState.composeMessageIntent = .writeTo(recipient: recipient, originMailboxManager: mailboxManager)
         })
 
@@ -166,6 +168,7 @@ struct MessageBodyContentView: View {
                 title: MailResourcesStrings.Localizable.contactActionAddToContacts,
                 image: actionImage(for: .addContactsAction)
             ) {
+                matomo.track(eventWithCategory: .contactActions, name: Action.addContactsAction.matomoName)
                 Task {
                     await tryOrDisplayError {
                         try await mailboxManager.contactManager.addContact(recipient: recipient)
@@ -179,6 +182,7 @@ struct MessageBodyContentView: View {
             title: MailResourcesStrings.Localizable.contactActionCopyEmailAddress,
             image: actionImage(for: .copyEmailAction)
         ) {
+            matomo.track(eventWithCategory: .contactActions, name: Action.copyEmailAction.matomoName)
             UIPasteboard.general.string = recipient.email
         })
 

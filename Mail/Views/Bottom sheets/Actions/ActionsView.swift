@@ -42,20 +42,20 @@ struct ActionsView: View {
     private let targetMessages: [Message]
     private let listActionOrigin: ActionOrigin
     private let quickActionOrigin: ActionOrigin
-    private let isMultipleSelection: Bool
+    private let selectedThreadsCount: Int?
     private let completionHandler: ((Action) -> Void)?
 
     init(
         target messages: [Message],
         listActionOrigin: ActionOrigin,
         quickActionOrigin: ActionOrigin,
-        isMultipleSelection: Bool,
+        selectedThreadsCount: Int?,
         completionHandler: ((Action) -> Void)? = nil
     ) {
         targetMessages = messages
         self.listActionOrigin = listActionOrigin
         self.quickActionOrigin = quickActionOrigin
-        self.isMultipleSelection = isMultipleSelection
+        self.selectedThreadsCount = selectedThreadsCount
         self.completionHandler = completionHandler
     }
 
@@ -67,7 +67,7 @@ struct ActionsView: View {
                         targetMessages: targetMessages,
                         action: action,
                         origin: quickActionOrigin,
-                        isMultipleSelection: isMultipleSelection,
+                        selectedThreadsCount: selectedThreadsCount,
                         completionHandler: completionHandler
                     )
                     .frame(maxWidth: .infinity)
@@ -85,7 +85,7 @@ struct ActionsView: View {
                         targetMessages: targetMessages,
                         action: action,
                         origin: listActionOrigin,
-                        isMultipleSelection: isMultipleSelection,
+                        selectedThreadsCount: selectedThreadsCount,
                         completionHandler: completionHandler
                     )
                 }
@@ -100,7 +100,7 @@ struct ActionsView: View {
         target: PreviewHelper.sampleThread.messages.toArray(),
         listActionOrigin: .floatingPanelListAction(source: .message),
         quickActionOrigin: .floatingPanelQuickAction(source: .message),
-        isMultipleSelection: false
+        selectedThreadsCount: nil
     )
     .accentColor(AccentColor.pink.primary.swiftUIColor)
 }
@@ -114,7 +114,7 @@ struct QuickActionView: View {
     let targetMessages: [Message]
     let action: Action
     let origin: ActionOrigin
-    let isMultipleSelection: Bool
+    let selectedThreadsCount: Int?
     var completionHandler: ((Action) -> Void)?
 
     private static let sendEmailActions: Set<Action> = [.reply, .replyAll, .forward]
@@ -166,8 +166,7 @@ struct QuickActionView: View {
                 matomo.trackThreadBottomSheetAction(
                     action: action,
                     origin: origin,
-                    numberOfItems: targetMessages.count,
-                    isMultipleSelection: isMultipleSelection
+                    selectedThreadsCount: selectedThreadsCount
                 )
             }
         }
@@ -175,6 +174,7 @@ struct QuickActionView: View {
 }
 
 struct MessageActionView: View {
+    @LazyInjectService private var matomo: MatomoUtils
     @Environment(\.locale) private var locale
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var actionsManager: ActionsManager
@@ -185,7 +185,7 @@ struct MessageActionView: View {
     let targetMessages: [Message]
     let action: Action
     let origin: ActionOrigin
-    let isMultipleSelection: Bool
+    let selectedThreadsCount: Int?
     var completionHandler: ((Action) -> Void)?
 
     private var badgeType: ActionButtonLabel.BadgeType {
@@ -247,12 +247,10 @@ struct MessageActionView: View {
                 )
                 completionHandler?(action)
 
-                @InjectService var matomo: MatomoUtils
                 matomo.trackThreadBottomSheetAction(
                     action: action,
                     origin: origin,
-                    numberOfItems: targetMessages.count,
-                    isMultipleSelection: isMultipleSelection
+                    selectedThreadsCount: selectedThreadsCount
                 )
             }
         }
@@ -262,12 +260,10 @@ struct MessageActionView: View {
         dismiss()
         completionHandler?(action)
 
-        @InjectService var matomo: MatomoUtils
         matomo.trackThreadBottomSheetAction(
             action: action,
             origin: origin,
-            numberOfItems: targetMessages.count,
-            isMultipleSelection: isMultipleSelection
+            selectedThreadsCount: selectedThreadsCount
         )
     }
 }

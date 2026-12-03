@@ -28,7 +28,7 @@ extension View {
         messages: Binding<[Message]?>,
         originFolder: Folder?,
         panelSource: ActionOrigin.FloatingPanelSource,
-        isMultipleSelection: Bool = false,
+        selectedThreadsCount: Int? = nil,
         popoverArrowEdge: Edge,
         completionHandler: ((Action) -> Void)? = nil
     ) -> some View {
@@ -36,7 +36,7 @@ extension View {
             messages: messages,
             originFolder: originFolder,
             panelSource: panelSource,
-            isMultipleSelection: isMultipleSelection,
+            selectedThreadsCount: selectedThreadsCount,
             popoverArrowEdge: popoverArrowEdge,
             completionHandler: completionHandler
         ))
@@ -62,7 +62,7 @@ struct ActionsPanelViewModifier: ViewModifier {
     @Binding var messages: [Message]?
     let originFolder: Folder?
     let panelSource: ActionOrigin.FloatingPanelSource
-    let isMultipleSelection: Bool
+    let selectedThreadsCount: Int?
     var popoverArrowEdge: Edge
     var completionHandler: ((Action) -> Void)?
 
@@ -122,7 +122,7 @@ struct ActionsPanelViewModifier: ViewModifier {
                 target: messages,
                 listActionOrigin: listActionOrigin,
                 quickActionOrigin: quickActionOrigin,
-                isMultipleSelection: isMultipleSelection,
+                selectedThreadsCount: selectedThreadsCount,
                 completionHandler: completionHandler
             )
             .environmentObject(actionsManager)
@@ -179,6 +179,7 @@ struct ActionsPanelViewModifier: ViewModifier {
             completionHandler: completionHandler
         )
         .euriaFloatingPanel(
+            source: panelSource,
             message: $messageToProcessWithEuria,
             noReplyAlert: $noReplyAlert,
             mailboxManager: mailboxManager,

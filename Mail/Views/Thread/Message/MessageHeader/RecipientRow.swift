@@ -39,7 +39,7 @@ struct RecipientRow: View {
             VStack(alignment: .leading, spacing: 4) {
                 ForEach(recipients, id: \.self) { recipient in
                     FlowLayout(alignment: .leading, horizontalSpacing: IKPadding.micro) {
-                        ContactActionsMenuView(recipient: recipient, bimi: bimi) {
+                        ContactActionsMenuView(recipient: recipient, bimi: bimi, matomoName: "selectRecipient") {
                             Text(recipient.name.isEmpty ? recipient.email : recipient.name)
                                 .textStyle(.bodySmallAccent)
                                 .multilineTextAlignment(.leading)

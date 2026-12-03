@@ -37,8 +37,8 @@ struct ReplyActionsView: View {
                 QuickActionView(
                     targetMessages: [message],
                     action: action,
-                    origin: .floatingPanelQuickAction(source: .messageList, nearestNoReplyAlert: $noReplyAlert),
-                    isMultipleSelection: false
+                    origin: .floatingPanelQuickAction(source: .replyMenu, nearestNoReplyAlert: $noReplyAlert),
+                    selectedThreadsCount: nil
                 )
             }
 
