@@ -25,6 +25,7 @@ import KSuite
 import MailCore
 import MailCoreUI
 import MailResources
+import SwiftModalPresentation
 import SwiftUI
 
 struct ActionsView: View {
@@ -179,6 +180,8 @@ struct MessageActionView: View {
     @EnvironmentObject private var actionsManager: ActionsManager
     @EnvironmentObject private var mailboxManager: MailboxManager
 
+    @ModalState private var sharedMailLink: IdentifiableURL?
+
     let targetMessages: [Message]
     let action: Action
     let origin: ActionOrigin
@@ -216,12 +219,14 @@ struct MessageActionView: View {
 
     var body: some View {
         if let shareLinkMessage {
-            ShareLink(
-                item: LazyMailShareLink(message: shareLinkMessage, mailboxManager: mailboxManager),
-                preview: SharePreview(action.title)
-            ) {
-                ActionButtonLabel(action: action, badgeType: badgeType)
+            ShareMailLinkButton(
+                sharedMailLink: $sharedMailLink,
+                message: shareLinkMessage,
+                mailboxManager: mailboxManager
+            ) { isGeneratingLink in
+                ActionButtonLabel(action: action, badgeType: badgeType, isLoading: isGeneratingLink)
             }
+            .mailLinkActivitySheet(item: $sharedMailLink, onDismiss: didShareMailLink)
         } else {
             Button(action: didTapButton) {
                 ActionButtonLabel(action: action, badgeType: badgeType)
@@ -252,6 +257,19 @@ struct MessageActionView: View {
             }
         }
     }
+
+    private func didShareMailLink() {
+        dismiss()
+        completionHandler?(action)
+
+        @InjectService var matomo: MatomoUtils
+        matomo.trackThreadBottomSheetAction(
+            action: action,
+            origin: origin,
+            numberOfItems: targetMessages.count,
+            isMultipleSelection: isMultipleSelection
+        )
+    }
 }
 
 struct ActionButtonLabel: View {
@@ -261,15 +279,18 @@ struct ActionButtonLabel: View {
 
     let action: Action
     let badgeType: BadgeType
+    let isLoading: Bool
 
-    init(action: Action, badgeType: BadgeType) {
+    init(action: Action, badgeType: BadgeType, isLoading: Bool = false) {
         self.action = action
         self.badgeType = badgeType
+        self.isLoading = isLoading
     }
 
     init(action: Action) {
         self.action = action
         badgeType = .none
+        isLoading = false
     }
 
     var iconColor: MailResourcesColors {
@@ -311,6 +332,10 @@ struct ActionButtonLabel: View {
                 KSuiteProUpgradeChip()
             } else if badgeType == .new {
                 NewActionChip()
+            }
+
+            if isLoading {
+                ProgressView()
             }
         }
         .padding(value: .medium)

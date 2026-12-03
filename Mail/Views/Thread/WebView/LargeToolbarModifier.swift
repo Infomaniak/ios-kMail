@@ -47,6 +47,7 @@ struct LargeToolbarModifier: ViewModifier {
     @ModalState private var messagesToDownload: [Message]?
     @ModalState private var messageToProcessWithEuria: Message?
     @ModalState private var noReplyAlert: NoReplyAlertState?
+    @ModalState private var sharedMailLink: IdentifiableURL?
 
     private let frozenThread: Thread
 
@@ -241,6 +242,7 @@ struct LargeToolbarModifier: ViewModifier {
                 noReplyAlert: $noReplyAlert,
                 mailboxManager: mailboxManager
             )
+            .mailLinkActivitySheet(item: $sharedMailLink)
     }
 
     @ToolbarContentBuilder
@@ -490,10 +492,7 @@ struct LargeToolbarModifier: ViewModifier {
     @ViewBuilder
     private var shareMailLinkButton: some View {
         if let message = frozenMessages.last, mailboxManager.mailbox.canShareMailLink {
-            ShareLink(
-                item: LazyMailShareLink(message: message, mailboxManager: mailboxManager),
-                preview: SharePreview(Action.shareMailLink.title)
-            ) {
+            ShareMailLinkButton(sharedMailLink: $sharedMailLink, message: message, mailboxManager: mailboxManager) { _ in
                 Label(Action.shareMailLink.title, asset: Action.shareMailLink.icon)
             }
         } else {
