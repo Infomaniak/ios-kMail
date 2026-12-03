@@ -28,19 +28,24 @@ struct EasterEggViewModifier: ViewModifier {
         content
             .overlay(alignment: .bottom) {
                 if let showingEasterEgg = presentedEasterEgg {
-                    LottieView(animation: .named(showingEasterEgg.lottieName, bundle: MailResourcesResources.bundle))
-                        .animationDidFinish { _ in
-                            presentedEasterEgg = nil
-                        }
-                        .playing(loopMode: .playOnce)
-                        .frame(maxWidth: .infinity)
-                        .scaledToFit()
-                        .padding(.bottom, 96)
-                        .ignoresSafeArea()
-                        .allowsHitTesting(false)
-                        .onAppear {
-                            showingEasterEgg.onTrigger()
-                        }
+                    LottieView {
+                        try await LottieAnimationSource.dotLottieFile(.named(
+                            showingEasterEgg.lottieName,
+                            bundle: MailResourcesResources.bundle
+                        ))
+                    }
+                    .animationDidFinish { _ in
+                        presentedEasterEgg = nil
+                    }
+                    .playing(loopMode: .playOnce)
+                    .frame(maxWidth: .infinity)
+                    .scaledToFit()
+                    .padding(.bottom, 96)
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
+                    .onAppear {
+                        showingEasterEgg.onTrigger()
+                    }
                 }
             }
     }
