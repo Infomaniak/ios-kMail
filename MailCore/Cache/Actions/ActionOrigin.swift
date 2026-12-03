@@ -24,7 +24,7 @@ public struct ActionOrigin {
         case swipe(direction: SwipeDirection)
         case floatingPanelListAction(source: FloatingPanelSource)
         case floatingPanelQuickAction(source: FloatingPanelSource)
-        case euriaActions
+        case euriaActions(source: FloatingPanelSource)
         case toolbar(mode: ToolbarMode)
         case multipleSelection
         case shortcut
@@ -35,6 +35,7 @@ public struct ActionOrigin {
         case threadList
         case messageList
         case message
+        case replyMenu
     }
 
     public enum ToolbarMode: Equatable {
@@ -280,12 +281,13 @@ public struct ActionOrigin {
     }
 
     public static func euriaActions(
+        source: FloatingPanelSource,
         nearestNoReplyAlert: Binding<NoReplyAlertState?>? = nil,
         nearestAIWriterReplyPanel: Binding<AIWriterReplyPanelState?>? = nil,
         messageToProcessWithEuria: Binding<Message?>? = nil
     ) -> ActionOrigin {
         return ActionOrigin(
-            type: .euriaActions,
+            type: .euriaActions(source: source),
             nearestNoReplyAlert: nearestNoReplyAlert,
             nearestAIWriterReplyPanel: nearestAIWriterReplyPanel,
             messageToProcessWithEuria: messageToProcessWithEuria

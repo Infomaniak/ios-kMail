@@ -57,7 +57,7 @@ struct MessageHeaderSummaryView: View {
         HStack(alignment: .top, spacing: 0) {
             HStack(alignment: .center) {
                 if let recipient = message.from.first {
-                    ContactActionsMenuView(recipient: recipient, bimi: message.bimi) {
+                    ContactActionsMenuView(recipient: recipient, bimi: message.bimi, matomoName: "selectAvatar") {
                         AvatarView(
                             mailboxManager: mailboxManager,
                             contactConfiguration: .correspondent(
@@ -132,7 +132,7 @@ struct MessageHeaderSummaryView: View {
             if isMessageExpanded && isMessageInteractive && !(message.isScheduledDraft ?? false) && !message.isDraft {
                 HStack(spacing: IKPadding.medium) {
                     Button {
-                        matomo.track(eventWithCategory: .messageActions, name: "askEuriaShortcut")
+                        matomo.track(eventWithCategory: .messageActions, name: "askEuriaQuickAction")
                         Task {
                             try? await actionsManager.performAction(
                                 target: [message],
@@ -170,6 +170,7 @@ struct MessageHeaderSummaryView: View {
             NoReplyAlertView(action: state.action)
         }
         .euriaFloatingPanel(
+            source: .message,
             message: $euriaMessage,
             noReplyAlert: $noReplyAlert,
             mailboxManager: mailboxManager

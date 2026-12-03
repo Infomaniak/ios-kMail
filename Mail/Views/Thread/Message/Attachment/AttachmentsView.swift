@@ -228,7 +228,7 @@ struct AttachmentsView: View {
                 downloadAllTask = nil
             }
             await tryOrDisplayError {
-                matomo.track(eventWithCategory: .message, name: "downloadAll")
+                matomo.track(eventWithCategory: .attachmentActions, name: "downloadAll")
 
                 try await withThrowingTaskGroup(of: URL.self) { group in
                     var urls = [URL]()

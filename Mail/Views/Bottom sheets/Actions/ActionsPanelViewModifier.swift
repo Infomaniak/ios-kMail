@@ -179,6 +179,7 @@ struct ActionsPanelViewModifier: ViewModifier {
             completionHandler: completionHandler
         )
         .euriaFloatingPanel(
+            source: panelSource,
             message: $messageToProcessWithEuria,
             noReplyAlert: $noReplyAlert,
             mailboxManager: mailboxManager,

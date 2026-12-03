@@ -34,6 +34,8 @@ extension View {
 struct ThreadListBottomBarModifier: ViewModifier {
     @Environment(\.ikFloatingActionButtonPlacement) private var fabPlacement
 
+    @LazyInjectService private var matomo: MatomoUtils
+
     @EnvironmentObject private var actionsManager: ActionsManager
     @EnvironmentObject private var mainViewState: MainViewState
     @EnvironmentObject private var actionsProvider: ActionsProvider
@@ -108,6 +110,11 @@ struct ThreadListBottomBarModifier: ViewModifier {
 
     private var moreButton: some View {
         Button {
+            matomo.trackBulkEvent(
+                eventWithCategory: .threadActions,
+                name: "openBottomSheet",
+                numberOfItems: multipleSelectionViewModel.selectedItems.count
+            )
             multipleSelectedMessages = multipleSelectionViewModel.selectedItems.values.flatMap(\.messages)
         } label: {
             Label(
@@ -134,12 +141,7 @@ struct ThreadListBottomBarModifier: ViewModifier {
         multipleSelectionViewModel.disable()
         let originFolder = viewModel.frozenFolder
         Task {
-            @InjectService var matomo: MatomoUtils
-            matomo.trackBulkEvent(
-                eventWithCategory: .threadActions,
-                name: action.matomoName,
-                numberOfItems: allMessages.count
-            )
+            matomo.trackBulkAction(action, category: .threadActions, numberOfItems: allMessages.count)
 
             try await actionsManager.performAction(
                 target: allMessages,

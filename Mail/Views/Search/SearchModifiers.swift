@@ -138,9 +138,9 @@ struct SearchToolbar: ViewModifier {
                             Button {
                                 multipleSelectionViewModel.disable()
                                 Task {
-                                    matomo.trackBulkEvent(
-                                        eventWithCategory: .threadActions,
-                                        name: action.matomoName,
+                                    matomo.trackBulkAction(
+                                        action,
+                                        category: .threadActions,
                                         numberOfItems: multipleSelectionViewModel.selectedItems.count
                                     )
 
@@ -192,6 +192,11 @@ struct SearchToolbar: ViewModifier {
 
     private var moreButton: some View {
         Button {
+            matomo.trackBulkEvent(
+                eventWithCategory: .threadActions,
+                name: "openBottomSheet",
+                numberOfItems: multipleSelectionViewModel.selectedItems.count
+            )
             multipleSelectedMessages = multipleSelectionViewModel.selectedItems.values.flatMap(\.messages)
         } label: {
             Label(MailResourcesStrings.Localizable.buttonMore, asset: MailResourcesAsset.plusActions.swiftUIImage)

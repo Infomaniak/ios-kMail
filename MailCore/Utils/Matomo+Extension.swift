@@ -124,17 +124,40 @@ public extension MatomoUtils {
         }
     }
 
+    func trackBulkAction(_ action: Action, category: MatomoUtils.EventCategory, numberOfItems: Int) {
+        trackBulkEvent(eventWithCategory: category, name: action.bulkMatomoName, numberOfItems: numberOfItems)
+    }
+
     func trackThreadBottomSheetAction(action: Action, origin: ActionOrigin, numberOfItems: Int, isMultipleSelection: Bool) {
-        let category: MatomoUtils
-            .EventCategory = (origin.type == .floatingPanelListAction(source: .message) || origin
-                .type == .floatingPanelQuickAction(source: .message))
-            ? .bottomSheetMessageActions
-            : .bottomSheetThreadActions
+        let category: MatomoUtils.EventCategory = switch origin.type {
+        case .floatingPanelQuickAction(source: .replyMenu):
+            .replyBottomSheet
+        case .floatingPanelListAction(source: .message),
+             .floatingPanelQuickAction(source: .message),
+             .euriaActions(source: .message):
+            .bottomSheetMessageActions
+        default:
+            .bottomSheetThreadActions
+        }
 
         if isMultipleSelection {
-            trackBulkEvent(eventWithCategory: category, name: action.matomoName, numberOfItems: numberOfItems)
+            trackBulkEvent(eventWithCategory: category, name: action.bulkMatomoName, numberOfItems: numberOfItems)
         } else {
             track(eventWithCategory: category, name: action.matomoName)
+        }
+    }
+}
+
+extension Action {
+    /// Bulk events distinguish read from unread, unlike the non-bulk `markAsSeen` event which is kept as is
+    var bulkMatomoName: String {
+        switch self {
+        case .markAsRead:
+            return "markAsRead"
+        case .markAsUnread:
+            return "markAsUnread"
+        default:
+            return matomoName
         }
     }
 }
