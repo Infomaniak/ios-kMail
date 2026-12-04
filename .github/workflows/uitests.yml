@@ -32,20 +32,4 @@ jobs:
           MAESTRO_USER: ${{ secrets.UITEST_ACCOUNT_EMAIL }}
           MAESTRO_PASSWORD: ${{ secrets.UITEST_ACCOUNT_PASSWORD }}
           MAESTRO_DRIVER_STARTUP_TIMEOUT: 180000
-        run: |
-            DEVICE_MODEL="${SIMULATOR_MODEL// /-}"
-            DEVICE_OS="iOS-27-2"
-            MAJOR=$(echo "$DEVICE_OS" | cut -d- -f2)
-            DEVICE_NAME="Maestro_IOS_${DEVICE_MODEL}_${MAJOR}"
-
-            xcrun simctl shutdown "$DEVICE_NAME" || true
-
-            OUTPUT=$(maestro start-device --platform ios --device-model "$DEVICE_MODEL" --device-os "$DEVICE_OS" 2>&1 | tee /dev/stderr)
-            UDID=$(echo "$OUTPUT" | sed -n 's/.*\([0-9A-Fa-f-]\{36\}\).*/\1/p' | head -n1 | tr 'a-f' 'A-F')
-            [ -n "$UDID" ] || { echo "FATAL: Maestro did not report a device ID"; exit 1; }
-            echo "UDID: $UDID"
-            echo "tuist version: $(tuist version 2>/dev/null || echo 'not found')"
-
-            xcrun simctl bootstatus "$UDID" -b
-            tuist run --device "$DEVICE_NAME" --os 27.2 --configuration Debug "Infomaniak Mail"
-            maestro --device "$UDID" test --config MailUITests/config.yaml MailUITests/
+        run: bash scripts/maestro_ui_tests.sh
