@@ -1,5 +1,4 @@
-- Insert your saved models into a new message directly from the editor, including on Mac.
-- Emails are easier to read in Dark Mode, with better contrast and preserved text colours.
-- A message being sent is now labelled as “Sending” in the message list.
-- Spotlight search results now focus on the actual text of your messages.
-- Messages are displayed more reliably at the correct size.
+- Paste text and match the style of your message using the new editing option.
+- The formatting of original emails is better isolated from the text you write when replying or forwarding.
+- Snoozed messages are now unsnoozed when you reply to them in conversation view.
+- Messages in snoozed conversations are displayed in the correct order.

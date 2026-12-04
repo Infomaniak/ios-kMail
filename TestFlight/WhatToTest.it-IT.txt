@@ -1,5 +1,4 @@
-- Inserisci i tuoi modelli salvati direttamente dall’editor di un nuovo messaggio, anche su Mac.
-- Le e-mail sono più leggibili in modalità scura, con un contrasto migliore e i colori del testo preservati.
-- Un messaggio in fase di invio ora è indicato come «Invio in corso» nell’elenco dei messaggi.
-- I risultati di ricerca di Spotlight ora si concentrano sul testo effettivo dei tuoi messaggi.
-- I messaggi vengono visualizzati in modo più affidabile alla dimensione corretta.
+- Incolla il testo adattandolo allo stile del messaggio con la nuova opzione di modifica.
+- La formattazione delle e-mail originali è meglio separata dal testo che scrivi quando rispondi o inoltri.
+- I messaggi vengono rimossi dall’attesa quando rispondi nella vista conversazione.
+- I messaggi nelle conversazioni in attesa vengono visualizzati nell’ordine corretto.
