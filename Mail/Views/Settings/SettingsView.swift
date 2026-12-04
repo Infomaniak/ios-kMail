@@ -163,7 +163,7 @@ struct SettingsView: View {
                             subtitle: MailResourcesStrings.Localizable.settingsCancellationPeriodDescription,
                             keyPath: \.cancelSendDelay,
                             matomoCategory: .settingsCancelPeriod,
-                            matomoName: \.title
+                            matomoName: \.matomoName
                         )
                     }
 

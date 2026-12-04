@@ -84,7 +84,7 @@ struct AttachmentPreview: View {
                     if platformDetector.isMac {
                         Button {
                             guard let previewURL else { return }
-                            matomo.track(eventWithCategory: .message, name: "download")
+                            matomo.track(eventWithCategory: .attachmentActions, name: "download")
                             downloadedAttachmentURLForMac = IdentifiableURL(url: previewURL)
                         } label: {
                             Label {

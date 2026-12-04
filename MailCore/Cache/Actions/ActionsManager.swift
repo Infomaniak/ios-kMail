@@ -111,6 +111,7 @@ extension RandomAccessCollection where Element == Message {
 public class ActionsManager: ObservableObject {
     @LazyInjectService private var snackbarPresenter: IKSnackBarPresentable
     @LazyInjectService private var platformDetector: PlatformDetectable
+    @LazyInjectService private var matomo: MatomoUtils
     private let networkMonitor = NetworkMonitor.shared
 
     private let mailboxManager: MailboxManager
@@ -251,7 +252,7 @@ public class ActionsManager: ObservableObject {
             guard !platformDetector.isMac else { return }
             origin.messagesToDownload?.wrappedValue = messages
         case .shareMailLink:
-            guard !displayUpgradeIfNeeded() else { return }
+            guard !displayUpgradeIfNeeded(matomoName: "shareEmail") else { return }
 
             guard let message = messagesWithDuplicates.first else { return }
             let result = try await mailboxManager.apiFetcher.shareMailLink(message: message)
@@ -397,15 +398,21 @@ public class ActionsManager: ObservableObject {
         UserDefaults.shared.hasUsedReplyWithEuria = true
     }
 
-    private func displayUpgradeIfNeeded() -> Bool {
+    private func displayUpgradeIfNeeded(matomoName: String? = nil) -> Bool {
         let userLocalPack = mailboxManager.mailbox.pack
         switch userLocalPack {
         case .myKSuiteFree:
+            if let matomoName {
+                matomo.track(eventWithCategory: .myKSuiteUpgradeBottomSheet, name: matomoName)
+            }
             Task { @MainActor in
                 mainViewState?.isShowingMyKSuiteUpgrade = true
             }
             return true
         case .kSuiteFree, .starterPack:
+            if let matomoName {
+                matomo.track(eventWithCategory: .kSuiteProUpgradeBottomSheet, name: matomoName)
+            }
             Task { @MainActor in
                 mainViewState?.isShowingKSuiteProUpgrade = true
             }

@@ -238,6 +238,7 @@ struct LargeToolbarModifier: ViewModifier {
                 folder: frozenFolder?.freezeIfNeeded()
             )
             .euriaFloatingPanel(
+                source: .messageList,
                 message: $messageToProcessWithEuria,
                 noReplyAlert: $noReplyAlert,
                 mailboxManager: mailboxManager
