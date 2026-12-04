@@ -74,5 +74,5 @@ MailUITests/Env.swift
 ### Import Loco ###
 .import_loco_api
 
-### E2E (Maestro) — secrets locaux ###
+### E2E (Maestro) — local secrets ###
 MailUITests/.env
