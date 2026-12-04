@@ -42,25 +42,6 @@ appId: com.infomaniak.mail
     commands:
       - inputText: "\n"
 
-- repeat:
-    times: 6
-    while:
-      notVisible: "Sign in"
-    commands:
-      - swipe:
-          start: "50%, 25%"
-          end: "50%, 5%"
-      - waitForAnimationToEnd:
-          timeout: 5000
-
-- tapOn: "Sign in"
-
-- runFlow:
-    when:
-      visible: "Not Now"
-    commands:
-      - tapOn: "Not Now"
-
 - extendedWaitUntil:
     notVisible: "Password \\*"
     timeout: 30000
