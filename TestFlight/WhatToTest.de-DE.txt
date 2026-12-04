@@ -1,5 +1,4 @@
-- Füge deine gespeicherten Modelle direkt im Editor einer neuen Nachricht ein, auch auf dem Mac.
-- E-Mails sind im Dunkelmodus besser lesbar, mit verbessertem Kontrast und erhaltenen Textfarben.
-- Eine Nachricht, die gerade gesendet wird, ist in der Nachrichtenliste jetzt als „Wird gesendet“ gekennzeichnet.
-- Spotlight-Suchergebnisse konzentrieren sich jetzt auf den eigentlichen Text deiner Nachrichten.
-- Nachrichten werden zuverlässiger in der richtigen Größe angezeigt.
+- Füge Text mit der neuen Bearbeitungsoption passend zum Stil deiner Nachricht ein.
+- Die Formatierung ursprünglicher E-Mails ist beim Antworten oder Weiterleiten besser von deinem Text getrennt.
+- Nachrichten in der Warteschlange werden daraus entfernt, wenn du in der Konversationsansicht darauf antwortest.
+- Nachrichten in Konversationen in der Warteschlange werden in der richtigen Reihenfolge angezeigt.
