@@ -1,4 +1,1 @@
-- Pega texto adaptándolo al estilo de tu mensaje con la nueva opción de edición.
-- El formato de los correos originales queda mejor aislado del texto que escribes al responder o reenviar.
-- Los mensajes salen de espera cuando respondes a ellos en la vista de conversación.
-- Los mensajes de las conversaciones en espera se muestran en el orden correcto.
+- Corrección de errores y mejoras.

@@ -1,4 +1,1 @@
-- Paste text and match the style of your message using the new editing option.
-- The formatting of original emails is better isolated from the text you write when replying or forwarding.
-- Snoozed messages are now unsnoozed when you reply to them in conversation view.
-- Messages in snoozed conversations are displayed in the correct order.
+- Bug fixes and improvements.
