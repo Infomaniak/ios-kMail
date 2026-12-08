@@ -212,6 +212,13 @@ struct ThreadListView: View {
                     EmptyStateView.noNetwork
                 }
                 .background(MailResourcesAsset.backgroundColor.swiftUIColor)
+                .background {
+                    if platformDetector.isMac && !multipleSelectionViewModel.isEnabled {
+                        ThreadListKeyboardNavigationView(selectedThreadUID: mainViewState.selectedThread?.uid) { movingUp in
+                            viewModel.selectAdjacentThread(movingUp: movingUp)
+                        }
+                    }
+                }
                 .onAppear {
                     viewModel.scrollViewProxy = proxy
                 }
