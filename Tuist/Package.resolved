@@ -1,5 +1,5 @@
 {
-  "originHash" : "85d1fe0cf7fd2e815610f18a10dfd1ac816cf51fe33eba7730e399be6cd76625",
+  "originHash" : "5bb37593e81d4f351dc03410a6271a3d32a290b3aeb6343baccd32551bb99638",
   "pins" : [
     {
       "identity" : "alamofire",
@@ -339,8 +339,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/Infomaniak/SwiftSoup",
       "state" : {
-        "revision" : "0e2c2018ac865f5cadcd0f8908a63e2cc5056a7e",
-        "version" : "2.0.0"
+        "revision" : "95d13e012406c1c16fc06f285b493bcc51a40b4c",
+        "version" : "2.1.0"
       }
     },
     {

@@ -1,4 +1,1 @@
-- Incolla il testo adattandolo allo stile del messaggio con la nuova opzione di modifica.
-- La formattazione delle e-mail originali è meglio separata dal testo che scrivi quando rispondi o inoltri.
-- I messaggi vengono rimossi dall’attesa quando rispondi nella vista conversazione.
-- I messaggi nelle conversazioni in attesa vengono visualizzati nell’ordine corretto.
+- Correzioni di bug e miglioramenti.

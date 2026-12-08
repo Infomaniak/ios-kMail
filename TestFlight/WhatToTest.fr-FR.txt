@@ -1,4 +1,1 @@
-- Collez du texte en l’adaptant au style de votre message grâce à la nouvelle option d’édition.
-- La mise en forme des e-mails d’origine est mieux isolée du texte que vous rédigez lorsque vous répondez ou transférez un message.
-- Les messages ne sont plus en attente lorsque vous y répondez en mode conversation.
-- Les messages des conversations mises en attente s’affichent dans le bon ordre.
+- Corrections de bugs et améliorations.

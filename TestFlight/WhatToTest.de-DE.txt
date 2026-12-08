@@ -1,4 +1,1 @@
-- Füge Text mit der neuen Bearbeitungsoption passend zum Stil deiner Nachricht ein.
-- Die Formatierung ursprünglicher E-Mails ist beim Antworten oder Weiterleiten besser von deinem Text getrennt.
-- Nachrichten in der Warteschlange werden daraus entfernt, wenn du in der Konversationsansicht darauf antwortest.
-- Nachrichten in Konversationen in der Warteschlange werden in der richtigen Reihenfolge angezeigt.
+- Fehlerbehebungen und Verbesserungen.
