@@ -18,7 +18,9 @@
 
 import InfomaniakCore
 import InfomaniakCoreCommonUI
+import InfomaniakCoreSwiftUI
 import InfomaniakDI
+import InfomaniakNotifications
 import MailCore
 import MailCoreUI
 import SwiftModalPresentation
@@ -28,7 +30,7 @@ struct AccountActionsView: View {
     @Environment(\.currentUser) private var currentUser
 
     @State private var isShowingNewAccountView = false
-    @State private var presentedLoggingOutUser: UserProfile?
+    @State private var isShowingLogoutAlert = false
 
     private var actions: [Action] {
         return [.addAccount, .logoutAccount]
@@ -50,8 +52,8 @@ struct AccountActionsView: View {
         }, content: {
             SingleOnboardingView()
         })
-        .mailCustomAlert(item: $presentedLoggingOutUser) { user in
-            LogoutConfirmationView(user: user)
+        .logoutAlert(isPresented: $isShowingLogoutAlert, email: currentUser.value.email) {
+            await logout(userId: currentUser.value.id)
         }
     }
 
@@ -65,10 +67,27 @@ struct AccountActionsView: View {
         case .addAccount:
             isShowingNewAccountView.toggle()
         case .logoutAccount:
-            presentedLoggingOutUser = currentUser.value
+            isShowingLogoutAlert = true
         default:
             return
         }
+    }
+
+    private func logout(userId: Int) async {
+        @InjectService var matomo: MatomoUtils
+        @InjectService var notificationService: InfomaniakNotifications
+        @InjectService var accountManager: AccountManager
+
+        matomo.track(eventWithCategory: .account, name: "logOutConfirm")
+
+        await notificationService.removeStoredTokenFor(userId: userId)
+
+        accountManager.removeTokenAndAccountFor(userId: userId)
+        if let nextAccount = accountManager.accounts.first {
+            accountManager.switchAccount(newUserId: nextAccount.userId)
+        }
+
+        async let _ = NotificationsHelper.updateUnreadCountBadge()
     }
 }
 
