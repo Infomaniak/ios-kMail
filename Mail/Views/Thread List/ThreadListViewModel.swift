@@ -260,22 +260,31 @@ final class ThreadListViewModel: ObservableObject, ThreadListable {
     }
 
     func selectAdjacentThread(movingUp: Bool) {
-        let threads = filteredThreads.filter { !$0.shouldPresentAsDraft }
-        guard !threads.isEmpty else { return }
+        guard let newThread = Self.adjacentThread(
+            in: filteredThreads,
+            selectedThreadUID: selectedThreadOwner.selectedThread?.uid,
+            movingUp: movingUp
+        ) else { return }
+
+        onTapCell(thread: newThread)
+        selectedThreadOwner.selectedThread = newThread
+        scrollViewProxy?.scrollTo(newThread.id)
+    }
+
+    static func adjacentThread(in threads: [Thread], selectedThreadUID: String?, movingUp: Bool) -> Thread? {
+        let threads = threads.filter { !$0.shouldPresentAsDraft }
+        guard !threads.isEmpty else { return nil }
 
         let newIndex: Int
-        if let selectedUID = selectedThreadOwner.selectedThread?.uid,
-           let selectedIndex = threads.firstIndex(where: { $0.uid == selectedUID }) {
+        if let selectedThreadUID,
+           let selectedIndex = threads.firstIndex(where: { $0.uid == selectedThreadUID }) {
             newIndex = movingUp ? selectedIndex - 1 : selectedIndex + 1
         } else {
             newIndex = movingUp ? threads.count - 1 : 0
         }
-        guard threads.indices.contains(newIndex) else { return }
+        guard threads.indices.contains(newIndex) else { return nil }
 
-        let newThread = threads[newIndex]
-        onTapCell(thread: newThread)
-        selectedThreadOwner.selectedThread = newThread
-        scrollViewProxy?.scrollTo(newThread.id)
+        return threads[newIndex]
     }
 
     func addCurrentSearchTermToHistoryIfNeeded() {
