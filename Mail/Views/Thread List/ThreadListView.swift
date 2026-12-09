@@ -85,12 +85,22 @@ struct ThreadListView: View {
         return MailResourcesStrings.Localizable.snackbarAdminDisabledMessageSending
     }
 
-    private var selection: Binding<Thread?>? {
+    /// Selection is keyed by thread UID: frozen Realm objects from different versions are never equal, so tagging rows with
+    /// `Thread` makes the List lose its selection whenever the threads are refreshed (e.g. when a thread is marked as read).
+    private var selection: Binding<String?> {
         return Binding(get: {
-            mainViewState.selectedThread
-        }, set: { newValue in
+            mainViewState.selectedThread?.uid
+        }, set: { newUID in
             guard !multipleSelectionViewModel.isEnabled else { return }
-            mainViewState.selectedThread = newValue
+            guard let newUID else {
+                mainViewState.selectedThread = nil
+                return
+            }
+            guard newUID != mainViewState.selectedThread?.uid,
+                  let newThread = viewModel.filteredThreads.first(where: { $0.uid == newUID }) else { return }
+
+            viewModel.onTapCell(thread: newThread)
+            mainViewState.selectedThread = newThread
         })
     }
 
@@ -163,7 +173,7 @@ struct ThreadListView: View {
                                         }
                                 }
                                 .threadListCellAppearance()
-                                .tag(thread)
+                                .tag(thread.uid)
                             }
                         } header: {
                             if threadDensity != .compact {
@@ -182,7 +192,9 @@ struct ThreadListView: View {
                 .actionsContextMenu(
                     originFolder: viewModel.frozenFolder,
                     multipleSelectionViewModel: multipleSelectionViewModel
-                )
+                ) { uid in
+                    viewModel.filteredThreads.first { $0.uid == uid }
+                }
                 .listStyle(.plain)
                 .removeTopContentMargin()
                 .observeScroll(with: scrollObserver)
@@ -200,6 +212,13 @@ struct ThreadListView: View {
                     EmptyStateView.noNetwork
                 }
                 .background(MailResourcesAsset.backgroundColor.swiftUIColor)
+                .background {
+                    if platformDetector.isMac && !multipleSelectionViewModel.isEnabled {
+                        ThreadListKeyboardNavigationView(selectedThreadUID: mainViewState.selectedThread?.uid) { movingUp in
+                            viewModel.selectAdjacentThread(movingUp: movingUp)
+                        }
+                    }
+                }
                 .onAppear {
                     viewModel.scrollViewProxy = proxy
                 }

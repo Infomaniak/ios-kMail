@@ -259,6 +259,34 @@ final class ThreadListViewModel: ObservableObject, ThreadListable {
         detectDirection(from: thread)
     }
 
+    func selectAdjacentThread(movingUp: Bool) {
+        guard let newThread = Self.adjacentThread(
+            in: filteredThreads,
+            selectedThreadUID: selectedThreadOwner.selectedThread?.uid,
+            movingUp: movingUp
+        ) else { return }
+
+        onTapCell(thread: newThread)
+        selectedThreadOwner.selectedThread = newThread
+        scrollViewProxy?.scrollTo(newThread.id)
+    }
+
+    static func adjacentThread(in threads: [Thread], selectedThreadUID: String?, movingUp: Bool) -> Thread? {
+        let threads = threads.filter { !$0.shouldPresentAsDraft }
+        guard !threads.isEmpty else { return nil }
+
+        let newIndex: Int
+        if let selectedThreadUID,
+           let selectedIndex = threads.firstIndex(where: { $0.uid == selectedThreadUID }) {
+            newIndex = movingUp ? selectedIndex - 1 : selectedIndex + 1
+        } else {
+            newIndex = movingUp ? threads.count - 1 : 0
+        }
+        guard threads.indices.contains(newIndex) else { return nil }
+
+        return threads[newIndex]
+    }
+
     func addCurrentSearchTermToHistoryIfNeeded() {
         // Empty on purpose
     }
