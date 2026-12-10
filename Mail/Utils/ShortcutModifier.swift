@@ -87,6 +87,10 @@ struct ShortcutModifier: ViewModifier {
             }
             multipleSelectionViewModel.disable()
             guard !messages.isEmpty else { return }
+
+            @InjectService var matomo: MatomoUtils
+            matomo.track(eventWithCategory: .keyboardShortcutActions, action: .input, name: action.matomoName)
+
             Task {
                 try await actionsManager.performAction(
                     target: messages,

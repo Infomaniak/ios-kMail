@@ -54,7 +54,7 @@ public struct EasterEgg {
     } onTrigger: {
         let year = Calendar(identifier: .gregorian).component(.year, from: Date())
         @InjectService var matomoUtils: MatomoUtils
-        matomoUtils.track(eventWithCategory: .easterEgg, name: "XMas\(year)")
+        matomoUtils.track(eventWithCategory: .easterEgg, name: "xmas\(year)")
     }
 
     public static let newYear = EasterEgg(lottieName: "easter_egg_newyear") { localPack, isStaff in

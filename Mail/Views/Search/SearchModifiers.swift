@@ -136,12 +136,13 @@ struct SearchToolbar: ViewModifier {
                         let allMessages = multipleSelectionViewModel.selectedItems.values.flatMap(\.messages)
                         ForEach(actionsProvider.actionsFor(origin: origin, messages: allMessages)) { action in
                             Button {
+                                let selectedThreadsCount = multipleSelectionViewModel.selectedItems.count
                                 multipleSelectionViewModel.disable()
                                 Task {
-                                    matomo.trackBulkEvent(
-                                        eventWithCategory: .threadActions,
-                                        name: action.matomoName,
-                                        numberOfItems: multipleSelectionViewModel.selectedItems.count
+                                    matomo.trackBulkAction(
+                                        action,
+                                        category: .threadActions,
+                                        numberOfItems: selectedThreadsCount
                                     )
 
                                     try await actionsManager.performAction(
@@ -169,6 +170,7 @@ struct SearchToolbar: ViewModifier {
                 messages: $multipleSelectedMessages,
                 originFolder: viewModel.frozenSearchFolder,
                 panelSource: .threadList,
+                selectedThreadsCount: multipleSelectionViewModel.selectedItems.count,
                 popoverArrowEdge: .leading
             ) { action in
                 viewModel.refreshSearchIfNeeded(action: action)
@@ -192,6 +194,11 @@ struct SearchToolbar: ViewModifier {
 
     private var moreButton: some View {
         Button {
+            matomo.trackBulkEventPreservingCase(
+                eventWithCategory: .threadActions,
+                name: "openBottomSheet",
+                numberOfItems: multipleSelectionViewModel.selectedItems.count
+            )
             multipleSelectedMessages = multipleSelectionViewModel.selectedItems.values.flatMap(\.messages)
         } label: {
             Label(MailResourcesStrings.Localizable.buttonMore, asset: MailResourcesAsset.plusActions.swiftUIImage)

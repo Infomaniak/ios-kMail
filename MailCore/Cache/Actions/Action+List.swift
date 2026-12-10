@@ -328,7 +328,7 @@ public extension Action {
         id: "showEuriaActions",
         title: MailResourcesStrings.Localizable.askEuriaTitle,
         iconResource: MailResourcesAsset.euria,
-        matomoName: ""
+        matomoName: "askEuria"
     )
     static let replyWithEuria = Action(
         id: "replyWithEuria",

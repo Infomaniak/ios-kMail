@@ -25,6 +25,7 @@ import SwiftUI
 
 extension View {
     func euriaFloatingPanel(
+        source: ActionOrigin.FloatingPanelSource,
         message: Binding<Message?>,
         noReplyAlert: Binding<NoReplyAlertState?>,
         mailboxManager: MailboxManager,
@@ -32,6 +33,7 @@ extension View {
     ) -> some View {
         modifier(
             EuriaFloatingPanel(
+                source: source,
                 message: message,
                 noReplyAlert: noReplyAlert,
                 mailboxManager: mailboxManager,
@@ -52,11 +54,13 @@ struct EuriaFloatingPanel: ViewModifier {
     @Binding private var message: Message?
     @Binding private var noReplyAlert: NoReplyAlertState?
 
+    let source: ActionOrigin.FloatingPanelSource
     let completionHandler: ((Action) -> Void)?
     let mailboxManager: MailboxManager
 
     private var origin: ActionOrigin {
         return .euriaActions(
+            source: source,
             nearestNoReplyAlert: $noReplyAlert,
             nearestAIWriterReplyPanel: $writerPanelState,
             messageToProcessWithEuria: $message
@@ -64,11 +68,13 @@ struct EuriaFloatingPanel: ViewModifier {
     }
 
     init(
+        source: ActionOrigin.FloatingPanelSource,
         message: Binding<Message?>,
         noReplyAlert: Binding<NoReplyAlertState?>,
         mailboxManager: MailboxManager,
         completionHandler: ((Action) -> Void)? = nil
     ) {
+        self.source = source
         self.completionHandler = completionHandler
         _message = message
         _noReplyAlert = noReplyAlert
@@ -100,7 +106,7 @@ struct EuriaFloatingPanel: ViewModifier {
                             targetMessages: [message],
                             action: action,
                             origin: origin,
-                            isMultipleSelection: false,
+                            selectedThreadsCount: nil,
                             completionHandler: completionHandler
                         )
                     }

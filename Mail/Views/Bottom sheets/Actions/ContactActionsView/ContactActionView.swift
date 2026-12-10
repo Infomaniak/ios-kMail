@@ -25,6 +25,7 @@ import MailResources
 import SwiftUI
 
 struct ContactActionView: View {
+    @LazyInjectService private var matomo: MatomoUtils
     @LazyInjectService private var snackbarPresenter: IKSnackBarPresentable
 
     @EnvironmentObject private var mailboxManager: MailboxManager
@@ -53,6 +54,8 @@ struct ContactActionView: View {
     // MARK: - Actions
 
     private func handleAction(_ action: Action) {
+        matomo.track(eventWithCategory: .contactActions, name: action.matomoName)
+
         switch action {
         case .writeEmailAction:
             writeEmail()

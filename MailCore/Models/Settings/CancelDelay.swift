@@ -49,6 +49,19 @@ public enum CancelDelay: Int, CaseIterable, SettingsOptionEnum {
     }
 
     public var matomoName: String {
-        return "\(rawValue)s"
+        switch self {
+        case .disabled:
+            return "disabled"
+        case .seconds10:
+            return "seconds10"
+        case .seconds15:
+            return "seconds15"
+        case .seconds20:
+            return "seconds20"
+        case .seconds25:
+            return "seconds25"
+        case .seconds30:
+            return "seconds30"
+        }
     }
 }
