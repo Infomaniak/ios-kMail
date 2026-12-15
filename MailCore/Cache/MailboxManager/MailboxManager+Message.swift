@@ -29,9 +29,11 @@ public extension MailboxManager {
         // Get from API
         let completedMessage = try await apiFetcher.message(message: message)
         completedMessage.fullyDownloaded = true
+        let inlineImageContentIds = try await SwiftSoupUtils(fromHTML: completedMessage.body?.value ?? "")
+            .extractInlineImageContentIds()
 
         for attachment in completedMessage.attachments {
-            attachment.isInline = isAttachmentInline(for: attachment, body: completedMessage.body?.value)
+            attachment.isInline = Self.isAttachmentInline(for: attachment, inlineImageContentIds: inlineImageContentIds)
         }
 
         // Update message in Realm
