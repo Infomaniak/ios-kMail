@@ -139,10 +139,7 @@ struct AttachmentsView: View {
         .sheet(item: $walletPass) { walletPass in
             AddWalletPassView(controller: walletPass.controller)
         }
-        .sheet(item: $attachmentsURL) { attachmentsURL in
-            DocumentPicker(pickerType: .exportContent(attachmentsURL.urls))
-                .ignoresSafeArea()
-        }
+        .attachmentsExporter(item: $attachmentsURL) { $0.urls }
         .onDisappear {
             for (_, task) in trackDownloadTask {
                 task.cancel()
