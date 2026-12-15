@@ -22,10 +22,16 @@ import MailResources
 import RealmSwift
 import SwiftUI
 
+private struct ScheduledAbsenceTaskID: Hashable {
+    let scheduledAbsenceRecipientEmails: [String]
+    let draftScheduleDate: Date?
+}
+
 struct ComposeMessageHeaderView: View {
     @EnvironmentObject private var mailboxManager: MailboxManager
 
     @State private var showRecipientsFields = false
+    @State private var scheduledAbsenceSummary: ScheduledAbsenceSummary?
 
     @ObservedRealmObject var draft: Draft
 
@@ -40,6 +46,17 @@ struct ComposeMessageHeaderView: View {
 
     private var isRecipientLimitExceeded: Bool {
         return totalRecipients > 99
+    }
+
+    private var scheduledAbsenceRecipients: [ScheduledAbsenceRecipient] {
+        guard mailboxManager.featureFlagsManager.isEnabled(.scheduledAbsence) else { return [] }
+
+        let currentMailboxEmail = mailboxManager.mailbox.email
+        return ScheduledAbsenceLookup.recipients(
+            [draft.to, draft.cc, draft.bcc].joined().lazy
+                .filter { !$0.isMe(currentMailboxEmail: currentMailboxEmail) }
+                .map { ScheduledAbsenceRecipient(email: $0.email, name: $0.name) }
+        )
     }
 
     var body: some View {
@@ -98,9 +115,46 @@ struct ComposeMessageHeaderView: View {
                 type: .subject
             )
             .accessibilityLabel(MailResourcesStrings.Localizable.subjectTitle)
+
+            if autocompletionType == nil, let scheduledAbsenceSummary {
+                ScheduledAbsenceHeaderView(
+                    summary: scheduledAbsenceSummary,
+                    showTopSeparator: false,
+                    showBottomSeparator: true
+                )
+                .padding(.top, value: .small)
+            }
+        }
+        .environment(\.scheduledAbsenceDescriptions, scheduledAbsenceSummary?.descriptionsByEmail ?? [:])
+        .task(id: ScheduledAbsenceTaskID(
+            scheduledAbsenceRecipientEmails: scheduledAbsenceRecipients.map(\.email),
+            draftScheduleDate: draft.scheduleDate
+        )) {
+            await fetchScheduledAbsences()
         }
         .onAppear {
             showRecipientsFields = !draft.bcc.isEmpty || !draft.cc.isEmpty
+        }
+    }
+
+    private func fetchScheduledAbsences() async {
+        let recipients = scheduledAbsenceRecipients
+        let emails = recipients.map(\.email)
+        let now = draft.scheduleDate ?? Date()
+        guard !emails.isEmpty else {
+            scheduledAbsenceSummary = nil
+            return
+        }
+
+        guard await (try? Task.sleep(for: .milliseconds(300))) != nil else { return }
+
+        let absences = try? await mailboxManager.apiFetcher.activeScheduledAbsences(emails: emails, startingAt: now)
+        guard !Task.isCancelled else { return }
+
+        if let absences {
+            scheduledAbsenceSummary = ScheduledAbsenceSummary(absencesByEmail: absences, orderedRecipients: recipients, now: now)
+        } else {
+            scheduledAbsenceSummary = nil
         }
     }
 

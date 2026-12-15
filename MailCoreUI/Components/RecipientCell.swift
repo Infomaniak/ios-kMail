@@ -44,6 +44,7 @@ public struct RecipientCell: View {
 
     let title: String
     let subtitle: String
+    let subtitleLineLimit: Int?
     let avatarConfiguration: ContactConfiguration
     let avatarSize: CGFloat
 
@@ -62,6 +63,7 @@ public struct RecipientCell: View {
     ) {
         title = recipient.name
         subtitle = recipient.email
+        subtitleLineLimit = 1
         avatarConfiguration =
             .correspondent(
                 correspondent: recipient,
@@ -78,12 +80,14 @@ public struct RecipientCell: View {
         contactConfiguration: ContactConfiguration,
         title: String,
         subtitle: String,
+        subtitleLineLimit: Int? = 1,
         highlight: String? = nil,
         bimi: Bimi? = nil,
         avatarSize: CGFloat = Self.defaultAvatarSize,
     ) {
         self.title = title
         self.subtitle = subtitle
+        self.subtitleLineLimit = subtitleLineLimit
         avatarConfiguration = contactConfiguration
 
         self.highlight = highlight
@@ -107,6 +111,7 @@ public struct RecipientCell: View {
                     header(title)
                     Text(highlightedAttributedString(from: subtitle))
                         .textStyle(.bodySecondary)
+                        .lineLimit(subtitleLineLimit)
                 }
             }
         }
