@@ -17,6 +17,7 @@
  */
 
 @testable import MailCore
+import SwiftSoup
 import Testing
 
 struct InlineAttachmentTests {
@@ -42,21 +43,60 @@ struct InlineAttachmentTests {
         #expect(!isInline("logo-banner", disposition: .attachment, contentIds: contentIds))
     }
 
-    @Test("CID extraction decodes HTML entities but not URL percent escapes")
-    func followsRendererDecoding() async throws {
+    @Test("Classification and rendering resolve the same complete decoded image CID", arguments: [
+        ("cid:logo&amp;banner", "logo&banner"),
+        ("cid:logo%40example.com", "logo@example.com"),
+        ("CID:Logo", "Logo"),
+        ("cid:logo%2540example.com", "logo%40example.com")
+    ])
+    func followsRendererDecoding(source: String, contentId: String) async throws {
         let body = """
-        <IMG SRC='cid:logo&amp;banner'>
-        <img src=cid:logo%40example.com>
-        <img src="cid:Logo">
+        <p>\(source)</p>
+        <a href="\(source)">link</a>
+        <IMG SRC='\(source)'>
+        <img src="\(source)-banner">
         <img src="cid:">
         """
         let contentIds = try await SwiftSoupUtils(fromHTML: body).extractInlineImageContentIds()
 
-        #expect(contentIds == ["logo&banner", "logo%40example.com", "Logo"])
-        #expect(isInline("logo&banner", contentIds: contentIds))
-        #expect(isInline("logo%40example.com", contentIds: contentIds))
-        #expect(!isInline("logo@example.com", contentIds: contentIds))
+        #expect(contentIds == [contentId, "\(contentId)-banner"])
+        #expect(isInline(contentId, contentIds: contentIds))
+        #expect(!isInline(contentId.lowercased() + "-missing", contentIds: contentIds))
+        let processor = BodyImageProcessor()
+        let attachment = Attachment(
+            partId: "1", mimeType: "image/png", size: 1, name: "synthetic.png",
+            disposition: .inline, contentId: contentId
+        )
+        let annotatedBody = try #require(await processor.appendDataCIDAttributeToImages(body: body, attachments: [attachment]))
+        let renderedBody = try #require(await processor.injectImagesInBody(
+            body: annotatedBody,
+            attachments: [attachment][...],
+            base64Images: [ImageBase64AndMime("AQ==", "image/png")]
+        ))
+        let renderedDocument = try await SwiftSoup.parse(renderedBody)
+        let renderedImages = try await renderedDocument.select("img[src]").array()
+        #expect(try renderedImages[0].attr("src") == "data:image/png;base64,AQ==")
+        #expect(try renderedImages[0].attr("data-cid") == contentId)
+        #expect(try renderedImages[1].attr("src") == source.replacingOccurrences(of: "&amp;", with: "&") + "-banner")
+        #expect(try renderedImages[2].attr("src") == "cid:")
+        let link = try await renderedDocument.select("a").first()
+        let text = try await renderedDocument.select("p").text()
+        #expect(try link?.attr("href") == source.replacingOccurrences(of: "&amp;", with: "&"))
+        #expect(text == source.replacingOccurrences(of: "&amp;", with: "&"))
+    }
+
+    @Test("Invalid percent escapes and different CID case remain unresolved")
+    func rejectsUnresolvedSources() async throws {
+        let body = #"<img src="cid:logo%ZZ"><img src="CID:Logo">"#
+        let contentIds = try await SwiftSoupUtils(fromHTML: body).extractInlineImageContentIds()
+        #expect(contentIds == ["Logo"])
         #expect(!isInline("logo", contentIds: contentIds))
+        let document = try await SwiftSoup.parse(body)
+        let images = try await document.select("img[src]")
+        try BodyImageMutator().replaceContentIdForBase64Image(
+            in: images, contentId: "logo", mimeType: "image/png", contentBase64Encoded: "AQ=="
+        )
+        #expect(try images.array().map { try $0.attr("src") } == ["cid:logo%ZZ", "CID:Logo"])
     }
 
     @Test("An empty body does not hide attachments")

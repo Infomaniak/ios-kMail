@@ -31,7 +31,7 @@ final class MailBodyImageMutator: XCTestCase {
 
     // MARK: - Test simple image
 
-    func testEncodeSomeImage() {
+    func testEncodeSomeImage() throws {
         // GIVEN
         let contentId = "1337"
         let mimeType = "image/png"
@@ -45,7 +45,7 @@ final class MailBodyImageMutator: XCTestCase {
         </body>
         </html>
         """
-        var processedBody = htmlBody
+        let parsedBody = try SwiftSoup.parse(htmlBody)
         let bodyImageMutator = BodyImageMutator()
         guard let imageData = MailResourcesAsset.allFolders.image.pngData() else {
             XCTFail("Unexpected")
@@ -54,12 +54,13 @@ final class MailBodyImageMutator: XCTestCase {
         let imageBase64 = imageData.base64EncodedString()
 
         // WHEN
-        bodyImageMutator.replaceContentIdForBase64Image(
-            in: &processedBody,
+        try bodyImageMutator.replaceContentIdForBase64Image(
+            in: parsedBody.select("img[src]"),
             contentId: contentId,
             mimeType: mimeType,
             contentBase64Encoded: imageBase64
         )
+        let processedBody = try parsedBody.outerHtml()
 
         // THEN
         XCTAssertNotEqual(htmlBody, processedBody)
@@ -88,7 +89,7 @@ final class MailBodyImageMutator: XCTestCase {
 
     // MARK: - Test zero size image
 
-    func testEncodeEmptyImage() {
+    func testEncodeEmptyImage() throws {
         // GIVEN
         let contentId = "1337"
         let mimeType = "image/png"
@@ -102,19 +103,20 @@ final class MailBodyImageMutator: XCTestCase {
         </body>
         </html>
         """
-        var processedBody = htmlBody
+        let parsedBody = try SwiftSoup.parse(htmlBody)
         let bodyImageMutator = BodyImageMutator()
         let imageData = Data()
         let expectedResult = "data:image/png;base64,"
 
         // WHEN
         let imageBase64 = imageData.base64EncodedString()
-        bodyImageMutator.replaceContentIdForBase64Image(
-            in: &processedBody,
+        try bodyImageMutator.replaceContentIdForBase64Image(
+            in: parsedBody.select("img[src]"),
             contentId: contentId,
             mimeType: mimeType,
             contentBase64Encoded: imageBase64
         )
+        let processedBody = try parsedBody.outerHtml()
 
         // THEN
         XCTAssertNotEqual(htmlBody, processedBody)

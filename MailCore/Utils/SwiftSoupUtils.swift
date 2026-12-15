@@ -84,17 +84,22 @@ public struct SwiftSoupUtils {
     }
 
     public func extractInlineImageContentIds() async throws -> Set<String> {
-        let images = try await document.select("img[src^=\"cid:\"]")
+        let images = try await document.select("img[src]")
         var contentIds = Set<String>()
         for image in images {
             let source = try image.attr("src")
-            guard source.hasPrefix("cid:") else { continue }
-            let contentId = String(source.dropFirst("cid:".count))
-            if !contentId.isEmpty {
+            if let contentId = Self.inlineImageContentId(from: source) {
                 contentIds.insert(contentId)
             }
         }
         return contentIds
+    }
+
+    static func inlineImageContentId(from source: String) -> String? {
+        guard let decodedSource = source.removingPercentEncoding,
+              decodedSource.prefix(4).lowercased() == "cid:" else { return nil }
+        let contentId = String(decodedSource.dropFirst(4))
+        return contentId.isEmpty ? nil : contentId
     }
 
     private func cleanDocument(headWhitelist: Whitelist?) throws -> Document {

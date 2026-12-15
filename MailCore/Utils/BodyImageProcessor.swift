@@ -96,25 +96,31 @@ public struct BodyImageProcessor {
             return nil
         }
 
-        var workingBody = body
-        for (index, attachment) in attachments.enumerated() {
-            guard !Task.isCancelled else {
-                break
-            }
+        do {
+            let document = try await SwiftSoup.parse(body)
+            let images = try await document.select("img[src]")
+            for (index, attachment) in attachments.enumerated() {
+                guard !Task.isCancelled else {
+                    break
+                }
 
-            guard let contentId = attachment.contentId,
-                  let base64Image = base64Images[safe: index] as? ImageBase64AndMime else {
-                continue
-            }
+                guard let contentId = attachment.contentId,
+                      let base64Image = base64Images[safe: index] as? ImageBase64AndMime else {
+                    continue
+                }
 
-            bodyImageMutator.replaceContentIdForBase64Image(
-                in: &workingBody,
-                contentId: contentId,
-                mimeType: base64Image.mimeType,
-                contentBase64Encoded: base64Image.imageEncoded
-            )
+                try bodyImageMutator.replaceContentIdForBase64Image(
+                    in: images,
+                    contentId: contentId,
+                    mimeType: base64Image.mimeType,
+                    contentBase64Encoded: base64Image.imageEncoded
+                )
+            }
+            return try document.outerHtml()
+        } catch {
+            Logger.general.error("Failed to inject inline images")
+            return nil
         }
-        return workingBody
     }
 
     public func appendDataCIDAttributeToImages(body: String?, attachments: [Attachment]) async -> String? {
@@ -123,14 +129,13 @@ public struct BodyImageProcessor {
         }
 
         guard let htmlBody = try? await SwiftSoup.parse(body),
-              let imageElements = try? await htmlBody.select("img[src^=\"cid:\"]") else {
+              let imageElements = try? await htmlBody.select("img[src]") else {
             return nil
         }
 
         for imageElement in imageElements.array() {
-            guard let src = try? imageElement.attr("src"), src.hasPrefix("cid:") else { continue }
-
-            let contentId = src.removePrefix("cid:")
+            guard let src = try? imageElement.attr("src"),
+                  let contentId = SwiftSoupUtils.inlineImageContentId(from: src) else { continue }
             guard attachments.contains(where: { $0.contentId == contentId }) else { continue }
 
             _ = try? imageElement.attr("data-cid", contentId)
@@ -145,14 +150,15 @@ public struct BodyImageProcessor {
 
 struct BodyImageMutator {
     func replaceContentIdForBase64Image(
-        in body: inout String,
+        in images: Elements,
         contentId: String,
         mimeType: String,
         contentBase64Encoded: String
-    ) {
-        body = body.replacingOccurrences(
-            of: "cid:\(contentId)",
-            with: "data:\(mimeType);base64,\(contentBase64Encoded)"
-        )
+    ) throws {
+        for image in images {
+            let source = try image.attr("src")
+            guard SwiftSoupUtils.inlineImageContentId(from: source) == contentId else { continue }
+            try image.attr("src", "data:\(mimeType);base64,\(contentBase64Encoded)")
+        }
     }
 }
