@@ -35,10 +35,11 @@ public struct SwiftSoupUtils {
 
     @concurrent
     public func cleanBody() async throws -> Document {
-        let cleanedDocument = try SwiftSoup.Cleaner(headWhitelist: nil, bodyWhitelist: .extendedBodyWhitelist).clean(document)
-        try unwrapDoubleBody(of: cleanedDocument)
+        return try cleanDocument(headWhitelist: nil)
+    }
 
-        return cleanedDocument
+    func extractCleanBodyText() throws -> String? {
+        return try cleanDocument(headWhitelist: nil).body()?.text()
     }
 
     public func cleanDocumentForAttachmentReminder() -> String? {
@@ -54,11 +55,7 @@ public struct SwiftSoupUtils {
     }
 
     public func cleanCompleteDocument() async throws -> Document {
-        let cleanedDocument = try SwiftSoup.Cleaner(
-            headWhitelist: .headWhitelist,
-            bodyWhitelist: .extendedBodyWhitelist
-        )
-        .clean(document)
+        let cleanedDocument = try cleanDocument(headWhitelist: .headWhitelist)
 
         // We need to remove the tag <meta http-equiv="refresh" content="x">
         let metaRefreshTags = try await cleanedDocument.select("meta[http-equiv='refresh']")
@@ -66,7 +63,6 @@ public struct SwiftSoupUtils {
             try metaRefreshTag.parent()?.removeChild(metaRefreshTag)
         }
 
-        try unwrapDoubleBody(of: cleanedDocument)
         try copyDocumentType(from: document, to: cleanedDocument)
 
         return cleanedDocument
@@ -85,6 +81,12 @@ public struct SwiftSoupUtils {
 
     public func extractText() async throws -> String? {
         return try document.body()?.text()
+    }
+
+    private func cleanDocument(headWhitelist: Whitelist?) throws -> Document {
+        let cleanedDocument = try Cleaner(headWhitelist: headWhitelist, bodyWhitelist: .extendedBodyWhitelist).clean(document)
+        try unwrapDoubleBody(of: cleanedDocument)
+        return cleanedDocument
     }
 
     // When we call the method clean from SwiftSoup, it might wrap the
