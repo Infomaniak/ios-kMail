@@ -21,7 +21,6 @@ import InfomaniakCore
 import InfomaniakCoreSwiftUI
 import InfomaniakDI
 import InfomaniakOnboarding
-import Lottie
 import MailCore
 import MailCoreUI
 import MailResources
@@ -108,16 +107,15 @@ struct ComposeMessageWrapperView: View {
 extension Slide {
     static var pleaseLogin =
         Slide(
-            backgroundImage: MailResourcesAsset.onboardingBackground1.image,
-            backgroundImageTintColor: UserDefaults.shared.accentColor.secondary.color,
+            backgroundImage: MailResourcesAsset.onboardingBackground1.swiftUIImage,
+            backgroundImageTintColor: UserDefaults.shared.accentColor.secondary.swiftUIColor,
             content: .animation(IKLottieConfiguration(
                 id: 1,
                 filename: "illu_onboarding_1",
                 bundle: MailResourcesResources.bundle,
                 animationType: .dotLottie,
                 loopFrameStart: 54,
-                loopFrameEnd: 138,
-                lottieConfiguration: .init(renderingEngine: .mainThread)
+                loopFrameEnd: 138
             )),
             bottomView: OnboardingTextView(
                 title: MailResourcesStrings.Localizable.pleaseLogInFirst,
@@ -140,7 +138,6 @@ struct PleaseLoginView: View {
             .padding(.horizontal, value: .large)
             .padding(.bottom, IKPadding.onBoardingBottomButtons)
         }
-        .ignoresSafeArea()
     }
 }
 

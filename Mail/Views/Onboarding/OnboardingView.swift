@@ -27,7 +27,6 @@ import InfomaniakDI
 import InfomaniakLogin
 import InfomaniakOnboarding
 import InterAppLogin
-import Lottie
 import MailCore
 import MailCoreUI
 import MailResources
@@ -39,30 +38,28 @@ extension Slide {
         let accentColor = UserDefaults.shared.accentColor
         return [
             Slide(
-                backgroundImage: MailResourcesAsset.onboardingBackground1.image,
-                backgroundImageTintColor: accentColor.secondary.color,
+                backgroundImage: MailResourcesAsset.onboardingBackground1.swiftUIImage,
+                backgroundImageTintColor: accentColor.secondary.swiftUIColor,
                 content: .animation(IKLottieConfiguration(
                     id: 1,
                     filename: "illu_onboarding_1",
                     bundle: MailResourcesResources.bundle,
                     animationType: .dotLottie,
                     loopFrameStart: 54,
-                    loopFrameEnd: 138,
-                    lottieConfiguration: .init(renderingEngine: .mainThread)
+                    loopFrameEnd: 138
                 )),
                 bottomView: OnboardingThemePickerView(title: MailResourcesStrings.Localizable.onBoardingTitle1)
             ),
             Slide(
-                backgroundImage: MailResourcesAsset.onboardingBackground2.image,
-                backgroundImageTintColor: accentColor.secondary.color,
+                backgroundImage: MailResourcesAsset.onboardingBackground2.swiftUIImage,
+                backgroundImageTintColor: accentColor.secondary.swiftUIColor,
                 content: .animation(IKLottieConfiguration(
                     id: 2,
                     filename: "illu_onboarding_2",
                     bundle: MailResourcesResources.bundle,
                     animationType: .dotLottie,
                     loopFrameStart: 108,
-                    loopFrameEnd: 253,
-                    lottieConfiguration: .init(renderingEngine: .mainThread)
+                    loopFrameEnd: 253
                 )),
                 bottomView: OnboardingTextView(
                     title: MailResourcesStrings.Localizable.onBoardingTitle2,
@@ -70,16 +67,15 @@ extension Slide {
                 )
             ),
             Slide(
-                backgroundImage: MailResourcesAsset.onboardingBackground3.image,
-                backgroundImageTintColor: accentColor.secondary.color,
+                backgroundImage: MailResourcesAsset.onboardingBackground3.swiftUIImage,
+                backgroundImageTintColor: accentColor.secondary.swiftUIColor,
                 content: .animation(IKLottieConfiguration(
                     id: 3,
                     filename: "illu_onboarding_3",
                     bundle: MailResourcesResources.bundle,
                     animationType: .dotLottie,
                     loopFrameStart: 111,
-                    loopFrameEnd: 187,
-                    lottieConfiguration: .init(renderingEngine: .mainThread)
+                    loopFrameEnd: 187
                 )),
                 bottomView: OnboardingTextView(
                     title: MailResourcesStrings.Localizable.onBoardingTitle3,
@@ -87,16 +83,15 @@ extension Slide {
                 )
             ),
             Slide(
-                backgroundImage: MailResourcesAsset.onboardingBackground4.image,
-                backgroundImageTintColor: accentColor.secondary.color,
+                backgroundImage: MailResourcesAsset.onboardingBackground4.swiftUIImage,
+                backgroundImageTintColor: accentColor.secondary.swiftUIColor,
                 content: .animation(IKLottieConfiguration(
                     id: 4,
                     filename: "illu_onboarding_4",
                     bundle: MailResourcesResources.bundle,
                     animationType: .dotLottie,
                     loopFrameStart: 127,
-                    loopFrameEnd: 236,
-                    lottieConfiguration: .init(renderingEngine: .mainThread)
+                    loopFrameEnd: 236
                 )),
                 bottomView: OnboardingTextView(
                     title: MailResourcesStrings.Localizable.onBoardingTitle4,
@@ -242,79 +237,6 @@ final class LoginHandler: InfomaniakLoginDelegate, ObservableObject {
     }
 }
 
-extension SlideCollectionViewCell {
-    func updateAnimationColors(configuration: IKLottieConfiguration) {
-        guard case .airbnbLottieAnimationView(let animation, _) = illustrationAnimationViewContent else { return }
-
-        if animation.animation == nil {
-            animation.animationLoaded = { [weak self] animationView, _ in
-                animationView.animationLoaded = nil
-                self?.updateAnimationColors(configuration: configuration)
-            }
-            return
-        }
-
-        IlluColors.onBoardingAllColors.forEach { $0.applyColors(to: animation) }
-
-        if configuration.id == 2 || configuration.id == 3 || configuration.id == 4 {
-            IlluColors.illuOnBoarding234Colors.forEach { $0.applyColors(to: animation) }
-        }
-
-        switch configuration.id {
-        case 1:
-            IlluColors.illuOnBoarding1Colors.forEach { $0.applyColors(to: animation) }
-        case 2:
-            IlluColors.illuOnBoarding2Colors.forEach { $0.applyColors(to: animation) }
-        case 3:
-            IlluColors.illuOnBoarding3Colors.forEach { $0.applyColors(to: animation) }
-        case 4:
-            IlluColors.illuOnBoarding4Colors.forEach { $0.applyColors(to: animation) }
-        default:
-            break
-        }
-
-        if UserDefaults.shared.accentColor == .pink {
-            IlluColors.onBoardingPinkColors.forEach { $0.applyColors(to: animation) }
-
-            if configuration.id == 2 || configuration.id == 3 || configuration.id == 4 {
-                IlluColors.illuOnBoarding234PinkColors.forEach { $0.applyColors(to: animation) }
-            }
-
-            switch configuration.id {
-            case 1:
-                IlluColors.illuOnBoarding1PinkColors.forEach { $0.applyColors(to: animation) }
-            case 2:
-                IlluColors.illuOnBoarding2PinkColors.forEach { $0.applyColors(to: animation) }
-            case 3:
-                IlluColors.illu3PinkColors.forEach { $0.applyColors(to: animation) }
-            case 4:
-                IlluColors.illuOnBoarding4PinkColors.forEach { $0.applyColors(to: animation) }
-            default:
-                break
-            }
-        } else {
-            IlluColors.onBoardingBlueColors.forEach { $0.applyColors(to: animation) }
-
-            if configuration.id == 2 || configuration.id == 3 || configuration.id == 4 {
-                IlluColors.illuOnBoarding234BlueColors.forEach { $0.applyColors(to: animation) }
-            }
-
-            switch configuration.id {
-            case 1:
-                IlluColors.illuOnBoarding1BlueColors.forEach { $0.applyColors(to: animation) }
-            case 2:
-                IlluColors.illuOnBoarding2BlueColors.forEach { $0.applyColors(to: animation) }
-            case 3:
-                IlluColors.illu3BlueColors.forEach { $0.applyColors(to: animation) }
-            case 4:
-                IlluColors.illuOnBoarding4BlueColors.forEach { $0.applyColors(to: animation) }
-            default:
-                break
-            }
-        }
-    }
-}
-
 struct OnboardingView: View {
     @LazyInjectService private var orientationManager: OrientationManageable
 
@@ -333,7 +255,6 @@ struct OnboardingView: View {
                 slideCount: slides.count
             )
         }
-        .ignoresSafeArea()
         .onAppear {
             if UIDevice.current.userInterfaceIdiom == .phone {
                 UIDevice.current
