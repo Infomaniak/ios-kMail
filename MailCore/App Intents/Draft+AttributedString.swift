@@ -17,7 +17,7 @@
  */
 
 import Foundation
-import SwiftSoup
+import OSLog
 
 extension AttributedString {
     static func bodyToIndexableAttributedString(body: Body?) -> AttributedString? {
@@ -31,12 +31,13 @@ extension AttributedString {
     }
 
     static func htmlBodyToIndexableAttributedString(htmlBody: String) -> AttributedString? {
-        // No cleaning needed: text() only collects text nodes, script and style contents are data nodes.
-        guard let body = try? SwiftSoup.parse(htmlBody).body(),
-              let bodyText = try? body.text() else {
+        do {
+            guard let bodyText = try SwiftSoupUtils(fromHTML: htmlBody).extractCleanBodyText() else { return nil }
+            return AttributedString(bodyText)
+        } catch {
+            Logger.general.error("Failed to prepare message body text for Spotlight")
             return nil
         }
-        return AttributedString(bodyText)
     }
 
     var htmlString: String? {
