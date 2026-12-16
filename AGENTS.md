@@ -129,7 +129,7 @@ tuist test # Or via Xcode Test Navigator
 
 ### Learned Preferences
 
-_None yet. Add user-corrected preferences here as they arise._
+- Declare collection state with an explicit type and literal: `@State private var mailboxes: [UIMailbox] = []`, not `= [UIMailbox]()`.
 
 ## Self-correction
 
