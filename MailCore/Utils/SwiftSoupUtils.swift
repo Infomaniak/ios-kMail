@@ -105,8 +105,8 @@ public struct SwiftSoupUtils {
     }
 
     static func inlineImageContentId(from source: String) -> String? {
-        guard let decodedSource = source.removingPercentEncoding,
-              decodedSource.prefix(4).lowercased() == "cid:" else { return nil }
+        let decodedSource = source.removingPercentEncoding ?? source
+        guard decodedSource.prefix(4).lowercased() == "cid:" else { return nil }
         let contentId = String(decodedSource.dropFirst(4))
         return contentId.isEmpty ? nil : contentId
     }

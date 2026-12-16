@@ -85,19 +85,19 @@ struct InlineAttachmentTests {
         #expect(text == source.replacingOccurrences(of: "&amp;", with: "&"))
     }
 
-    @Test("Invalid percent escapes and different CID case remain unresolved")
-    func rejectsUnresolvedSources() async throws {
+    @Test("Invalid percent escapes fall back to the raw CID and different CID case remains unresolved")
+    func resolvesInvalidEscapesRaw() async throws {
         let body = #"<img src="cid:logo%ZZ"><img src="CID:Logo">"#
         let contentIds = try await SwiftSoupUtils(fromHTML: body).extractInlineImageContentIds()
-        #expect(contentIds == ["Logo"])
+        #expect(contentIds == ["logo%ZZ", "Logo"])
+        #expect(isInline("logo%ZZ", contentIds: contentIds))
         #expect(!isInline("logo", contentIds: contentIds))
         let document = try await SwiftSoup.parse(body)
         let references = try await SwiftSoupUtils.inlineImageReferences(in: document)
         try BodyImageMutator().replaceContentIdForBase64Image(
             in: references, contentId: "logo", mimeType: "image/png", contentBase64Encoded: "AQ=="
         )
-        let sources = try await document.select("img").array().map { try $0.attr("src") }
-        #expect(sources == ["cid:logo%ZZ", "CID:Logo"])
+        #expect(try references.map { try $0.element.attr("src") } == ["cid:logo%ZZ", "CID:Logo"])
     }
 
     @Test("CID background attributes are classified, injected and annotated")
