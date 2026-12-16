@@ -31,7 +31,7 @@ final class MailBodyImageMutator: XCTestCase {
 
     // MARK: - Test simple image
 
-    func testEncodeSomeImage() {
+    func testEncodeSomeImage() async throws {
         // GIVEN
         let contentId = "1337"
         let mimeType = "image/png"
@@ -45,7 +45,7 @@ final class MailBodyImageMutator: XCTestCase {
         </body>
         </html>
         """
-        var processedBody = htmlBody
+        let parsedBody = try await SwiftSoup.parse(htmlBody)
         let bodyImageMutator = BodyImageMutator()
         guard let imageData = MailResourcesAsset.allFolders.image.pngData() else {
             XCTFail("Unexpected")
@@ -54,12 +54,13 @@ final class MailBodyImageMutator: XCTestCase {
         let imageBase64 = imageData.base64EncodedString()
 
         // WHEN
-        bodyImageMutator.replaceContentIdForBase64Image(
-            in: &processedBody,
+        try await bodyImageMutator.replaceContentIdForBase64Image(
+            in: SwiftSoupUtils.inlineImageReferences(in: parsedBody),
             contentId: contentId,
             mimeType: mimeType,
             contentBase64Encoded: imageBase64
         )
+        let processedBody = try parsedBody.outerHtml()
 
         // THEN
         XCTAssertNotEqual(htmlBody, processedBody)
@@ -67,7 +68,7 @@ final class MailBodyImageMutator: XCTestCase {
 
         // Can I still access the IMG node
         do {
-            let document = try SwiftSoup.parse(processedBody)
+            let document = try await SwiftSoup.parse(processedBody)
             guard let imageNode = try document.getElementsByTag("img").first() else {
                 XCTFail("we should be able to load the image node")
                 return
@@ -88,7 +89,7 @@ final class MailBodyImageMutator: XCTestCase {
 
     // MARK: - Test zero size image
 
-    func testEncodeEmptyImage() {
+    func testEncodeEmptyImage() async throws {
         // GIVEN
         let contentId = "1337"
         let mimeType = "image/png"
@@ -102,19 +103,20 @@ final class MailBodyImageMutator: XCTestCase {
         </body>
         </html>
         """
-        var processedBody = htmlBody
+        let parsedBody = try await SwiftSoup.parse(htmlBody)
         let bodyImageMutator = BodyImageMutator()
         let imageData = Data()
         let expectedResult = "data:image/png;base64,"
 
         // WHEN
         let imageBase64 = imageData.base64EncodedString()
-        bodyImageMutator.replaceContentIdForBase64Image(
-            in: &processedBody,
+        try await bodyImageMutator.replaceContentIdForBase64Image(
+            in: SwiftSoupUtils.inlineImageReferences(in: parsedBody),
             contentId: contentId,
             mimeType: mimeType,
             contentBase64Encoded: imageBase64
         )
+        let processedBody = try parsedBody.outerHtml()
 
         // THEN
         XCTAssertNotEqual(htmlBody, processedBody)
@@ -122,7 +124,7 @@ final class MailBodyImageMutator: XCTestCase {
 
         // Can I still access the IMG node
         do {
-            let document = try SwiftSoup.parse(processedBody)
+            let document = try await SwiftSoup.parse(processedBody)
             guard let imageNode = try document.getElementsByTag("img").first() else {
                 XCTFail("we should be able to load the image node")
                 return

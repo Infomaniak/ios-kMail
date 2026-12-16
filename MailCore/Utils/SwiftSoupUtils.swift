@@ -83,6 +83,34 @@ public struct SwiftSoupUtils {
         return try document.body()?.text()
     }
 
+    public func extractInlineImageContentIds() async throws -> Set<String> {
+        let references = try await Self.inlineImageReferences(in: document)
+        return Set(references.map(\.contentId))
+    }
+
+    static func inlineImageReferences(in document: Document) async throws -> [InlineImageReference] {
+        let elements = try await document.select("img[src], [background]")
+        try Task.checkCancellation()
+
+        var references = [InlineImageReference]()
+        for element in elements {
+            for attribute in InlineImageReference.attributes(of: element) {
+                let source = try element.attr(attribute)
+                if let contentId = inlineImageContentId(from: source) {
+                    references.append(InlineImageReference(element: element, attribute: attribute, contentId: contentId))
+                }
+            }
+        }
+        return references
+    }
+
+    static func inlineImageContentId(from source: String) -> String? {
+        let decodedSource = source.removingPercentEncoding ?? source
+        guard decodedSource.prefix(4).lowercased() == "cid:" else { return nil }
+        let contentId = String(decodedSource.dropFirst(4))
+        return contentId.isEmpty ? nil : contentId
+    }
+
     private func cleanDocument(headWhitelist: Whitelist?) throws -> Document {
         let cleanedDocument = try Cleaner(headWhitelist: headWhitelist, bodyWhitelist: .extendedBodyWhitelist).clean(document)
         try unwrapDoubleBody(of: cleanedDocument)
@@ -115,5 +143,26 @@ public struct SwiftSoupUtils {
 public extension SwiftSoupUtils {
     enum SwiftSoupError: Error {
         case elementNotFound
+    }
+}
+
+struct InlineImageReference {
+    let element: Element
+    let attribute: String
+    let contentId: String
+
+    static func attributes(of element: Element) -> [String] {
+        var attributes = [String]()
+        if element.tagName() == "img" && element.hasAttr("src") {
+            attributes.append("src")
+        }
+        if element.hasAttr("background") {
+            attributes.append("background")
+        }
+        return attributes
+    }
+
+    static func restoredAttribute(of element: Element) -> String {
+        return element.tagName() == "img" ? "src" : "background"
     }
 }
