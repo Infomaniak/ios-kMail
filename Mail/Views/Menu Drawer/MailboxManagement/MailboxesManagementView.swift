@@ -24,7 +24,6 @@ import InfomaniakDI
 import MailCore
 import MailCoreUI
 import MailResources
-import RealmSwift
 import SwiftModalPresentation
 import SwiftUI
 
@@ -34,19 +33,18 @@ struct MailboxesManagementView: View {
 
     @Environment(\.currentUser) private var currentUser
 
-    @ObservedResults(
-        Mailbox.self,
-        configuration: {
-            @InjectService var mailboxInfosManager: MailboxInfosManager
-            return mailboxInfosManager.realmConfiguration
-        }(),
-        sortDescriptor: SortDescriptor(keyPath: \Mailbox.mailboxId)
-    ) private var mailboxes
+    @State private var mailboxes: [UIMailbox] = []
+
+    private var currentMailbox: UIMailbox? {
+        return mailboxes.first { $0.id == mailboxManager.mailboxObjectId }
+    }
+
+    private var otherMailboxes: [UIMailbox] {
+        return mailboxes.filter { $0.id != mailboxManager.mailboxObjectId }
+    }
 
     private var hasOtherMailboxes: Bool {
-        return !mailboxes.where {
-            $0.userId == currentUser.value.id && $0.mailboxId != mailboxManager.mailbox.mailboxId
-        }.isEmpty
+        return !otherMailboxes.isEmpty
     }
 
     var body: some View {
@@ -63,10 +61,12 @@ struct MailboxesManagementView: View {
                         .iconSize(.large)
                         .foregroundStyle(.tint)
 
-                    Text(mailboxManager.mailbox.emailIdn)
-                        .textStyle(navigationDrawerState.showMailboxes ? .bodyMediumAccent : .bodyMedium)
-                        .lineLimit(1)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if let currentMailbox {
+                        Text(currentMailbox.emailIdn)
+                            .textStyle(navigationDrawerState.showMailboxes ? .bodyMediumAccent : .bodyMedium)
+                            .lineLimit(1)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
 
                     if hasOtherMailboxes {
                         ChevronIcon(direction: navigationDrawerState.showMailboxes ? .up : .down)
@@ -79,10 +79,7 @@ struct MailboxesManagementView: View {
 
             if navigationDrawerState.showMailboxes {
                 VStack(alignment: .leading) {
-                    ForEachMailboxView(
-                        userId: currentUser.value.id,
-                        excludedMailboxIds: [mailboxManager.mailbox.mailboxId]
-                    ) { mailbox in
+                    ForEach(otherMailboxes) { mailbox in
                         MailboxCell(mailbox: mailbox)
                             .mailboxCellStyle(.menuDrawer)
                             .padding(IKPadding.menuDrawerCell)
@@ -93,16 +90,29 @@ struct MailboxesManagementView: View {
                 }
             }
         }
-        .onChange(of: mailboxManager.mailbox.id) { _ in
+        .task(id: currentUser.value.id) {
+            await observeMailboxes(for: currentUser.value.id)
+        }
+        .onChange(of: mailboxManager.mailboxObjectId) { _ in
             withAnimation {
                 navigationDrawerState.showMailboxes = false
             }
         }
     }
 
+    private func observeMailboxes(for userId: Int) async {
+        @InjectService var mailboxInfosManager: MailboxInfosManager
+        let mailboxesStream = mailboxInfosManager.mailboxesStream(for: userId) { mailboxes in
+            mailboxes.webmailSorted().map(UIMailbox.init)
+        }
+        for await mailboxes in mailboxesStream {
+            self.mailboxes = mailboxes
+        }
+    }
+
     private func updateAccount() async throws {
         @InjectService var accountManager: AccountManager
-        guard let account = accountManager.account(for: mailboxManager.mailbox.userId) else { return }
+        guard let account = accountManager.account(for: currentUser.value.id) else { return }
         try await accountManager.updateUser(for: account)
     }
 }

@@ -28,7 +28,7 @@ struct MailboxesManagementButtonView: View {
     @Environment(\.mailboxCellStyle) private var style: MailboxCell.Style
 
     let icon: Image
-    let mailbox: Mailbox
+    let mailbox: UIMailbox
     let handleAction: (() -> Void)?
     let isSelected: Bool
 
@@ -38,7 +38,7 @@ struct MailboxesManagementButtonView: View {
 
     init(
         icon: MailResourcesImages,
-        mailbox: Mailbox,
+        mailbox: UIMailbox,
         isSelected: Bool,
         handleAction: (() -> Void)? = nil
     ) {
@@ -72,7 +72,7 @@ struct MailboxesManagementButtonView: View {
                         if let detailNumber {
                             Text(detailNumber, format: .indicatorCappedCount)
                                 .textStyle(.bodySmallMediumAccent)
-                        } else if mailbox.remoteUnseenMessages != 0 {
+                        } else if mailbox.hasRemoteUnseenMessages {
                             UnreadIndicatorView()
                         }
                     case .account:
@@ -94,7 +94,7 @@ struct MailboxesManagementButtonView: View {
 #Preview {
     MailboxesManagementButtonView(
         icon: MailResourcesAsset.folder,
-        mailbox: PreviewHelper.sampleMailbox,
+        mailbox: .preview,
         isSelected: false
     )
 }
@@ -102,7 +102,7 @@ struct MailboxesManagementButtonView: View {
 #Preview {
     MailboxesManagementButtonView(
         icon: MailResourcesAsset.folder,
-        mailbox: PreviewHelper.sampleMailbox,
+        mailbox: .preview,
         isSelected: true
     )
 }

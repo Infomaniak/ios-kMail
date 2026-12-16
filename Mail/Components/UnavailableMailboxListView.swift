@@ -20,24 +20,14 @@ import DesignSystem
 import InfomaniakCoreSwiftUI
 import InfomaniakDI
 import MailCore
+import MailCoreUI
 import MailResources
-import RealmSwift
 import SwiftUI
 
 struct UnavailableMailboxListView: View {
-    @ObservedResults var lockedMailboxes: Results<Mailbox>
+    @State private var lockedMailboxes: [UIMailbox] = []
 
-    init(currentUserId: Int) {
-        _lockedMailboxes = ObservedResults(
-            Mailbox.self,
-            configuration: {
-                @InjectService var mailboxInfosManager: MailboxInfosManager
-                return mailboxInfosManager.realmConfiguration
-            }(),
-            where: { UnavailableMailboxListView.filterLockedMailboxes($0, for: currentUserId) },
-            sortDescriptor: SortDescriptor(keyPath: \Mailbox.mailboxId)
-        )
-    }
+    let currentUserId: Int
 
     var body: some View {
         VStack(alignment: .leading, spacing: IKPadding.huge) {
@@ -54,14 +44,22 @@ struct UnavailableMailboxListView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, IKPadding.large)
+        .task(id: currentUserId) {
+            await observeLockedMailboxes(for: currentUserId)
+        }
     }
 
-    private static func filterLockedMailboxes(_ mailbox: Query<Mailbox>, for currentUserId: Int) -> Query<Bool> {
-        return isCurrentUserMailbox(mailbox, for: currentUserId) && mailbox.isLocked == true
-    }
-
-    private static func isCurrentUserMailbox(_ mailbox: Query<Mailbox>, for currentUserId: Int) -> Query<Bool> {
-        return mailbox.userId == currentUserId
+    private func observeLockedMailboxes(for userId: Int) async {
+        @InjectService var mailboxInfosManager: MailboxInfosManager
+        let lockedMailboxesStream = mailboxInfosManager.mailboxesStream(for: userId) { mailboxes in
+            mailboxes
+                .filter(\.isLocked)
+                .sorted { $0.mailboxId < $1.mailboxId }
+                .map(UIMailbox.init)
+        }
+        for await lockedMailboxes in lockedMailboxesStream {
+            self.lockedMailboxes = lockedMailboxes
+        }
     }
 }
 
