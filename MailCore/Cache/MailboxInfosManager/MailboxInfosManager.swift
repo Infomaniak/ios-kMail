@@ -121,6 +121,32 @@ public final class MailboxInfosManager {
         return Array(mailboxes)
     }
 
+    public func mailboxesStream<Element: Sendable>(
+        for userId: Int,
+        transform: @escaping ([Mailbox]) -> Element
+    ) -> AsyncStream<Element> {
+        return AsyncStream { continuation in
+            let mailboxes = fetchResults(ofType: Mailbox.self) { partial in
+                partial.where { $0.userId == userId }
+            }
+
+            continuation.yield(transform(Array(mailboxes.freezeIfNeeded())))
+
+            let observationToken = mailboxes.observe(on: .main) { changes in
+                switch changes {
+                case .initial(let updatedMailboxes), .update(let updatedMailboxes, _, _, _):
+                    continuation.yield(transform(Array(updatedMailboxes.freezeIfNeeded())))
+                case .error:
+                    continuation.finish()
+                }
+            }
+
+            continuation.onTermination = { _ in
+                observationToken.invalidate()
+            }
+        }
+    }
+
     public func getMailboxes(for userId: Int? = nil, using realm: Realm) -> [Mailbox] {
         var realmMailboxList = realm.objects(Mailbox.self)
             .sorted(by: \Mailbox.mailboxId)
