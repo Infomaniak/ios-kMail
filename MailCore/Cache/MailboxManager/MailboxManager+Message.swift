@@ -29,8 +29,7 @@ public extension MailboxManager {
         // Get from API
         let completedMessage = try await apiFetcher.message(message: message)
         completedMessage.fullyDownloaded = true
-        let inlineImageContentIds = try await SwiftSoupUtils(fromHTML: completedMessage.body?.value ?? "")
-            .extractInlineImageContentIds()
+        let inlineImageContentIds = try await Self.inlineImageContentIds(in: completedMessage.body?.value)
 
         for attachment in completedMessage.attachments {
             attachment.isInline = Self.isAttachmentInline(for: attachment, inlineImageContentIds: inlineImageContentIds)

@@ -122,6 +122,21 @@ struct InlineAttachmentTests {
         #expect(await task.value == body)
     }
 
+    @Test("Cancelled classification throws instead of returning a partial set")
+    func cancelledClassificationThrows() async throws {
+        let task = Task {
+            while !Task.isCancelled {
+                await Task.yield()
+            }
+            return try await MailboxManager.inlineImageContentIds(in: "<img src=\"cid:logo\">")
+        }
+        task.cancel()
+
+        await #expect(throws: CancellationError.self) {
+            try await task.value
+        }
+    }
+
     @Test("An empty body does not hide attachments")
     func emptyBody() async throws {
         let contentIds = try await SwiftSoupUtils(fromHTML: "").extractInlineImageContentIds()

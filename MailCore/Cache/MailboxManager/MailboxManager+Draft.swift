@@ -18,6 +18,7 @@
 
 import Alamofire
 import Foundation
+import OSLog
 import RealmSwift
 
 // MARK: - Draft
@@ -202,7 +203,7 @@ public extension MailboxManager {
 
     func loadRemotely(fromMessage message: Message, incompleteDraft: Draft) async throws -> Draft {
         let draft = try await apiFetcher.draft(from: message)
-        let inlineImageContentIds = try await SwiftSoupUtils(fromHTML: draft.body).extractInlineImageContentIds()
+        let inlineImageContentIds = try await Self.inlineImageContentIds(in: draft.body)
 
         for attachment in draft.attachments {
             attachment.isInline = Self.isAttachmentInline(for: attachment, inlineImageContentIds: inlineImageContentIds)
@@ -223,7 +224,7 @@ public extension MailboxManager {
 
     func loadRemotely(from draftResource: String) async throws -> Draft? {
         let draft = try await apiFetcher.draft(draftResource: draftResource)
-        let inlineImageContentIds = try await SwiftSoupUtils(fromHTML: draft.body).extractInlineImageContentIds()
+        let inlineImageContentIds = try await Self.inlineImageContentIds(in: draft.body)
 
         for attachment in draft.attachments {
             attachment.isInline = Self.isAttachmentInline(for: attachment, inlineImageContentIds: inlineImageContentIds)
@@ -268,6 +269,20 @@ public extension MailboxManager {
         }
 
         return result.filter { !$0.isInfomaniakHosted }.count
+    }
+
+    internal static func inlineImageContentIds(in body: String?) async throws -> Set<String> {
+        guard let body, !body.isEmpty else { return [] }
+
+        do {
+            return try await SwiftSoupUtils(fromHTML: body).extractInlineImageContentIds()
+        } catch let error as CancellationError {
+            throw error
+        } catch {
+            try Task.checkCancellation()
+            Logger.general.error("Failed to extract inline image content ids")
+            return []
+        }
     }
 
     internal static func isAttachmentInline(for attachment: Attachment, inlineImageContentIds: Set<String>) -> Bool {
