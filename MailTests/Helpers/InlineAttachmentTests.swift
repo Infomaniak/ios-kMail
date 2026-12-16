@@ -92,11 +92,34 @@ struct InlineAttachmentTests {
         #expect(contentIds == ["Logo"])
         #expect(!isInline("logo", contentIds: contentIds))
         let document = try await SwiftSoup.parse(body)
-        let images = try await document.select("img[src]")
+        let references = try await SwiftSoupUtils.inlineImageReferences(in: document)
         try BodyImageMutator().replaceContentIdForBase64Image(
-            in: images, contentId: "logo", mimeType: "image/png", contentBase64Encoded: "AQ=="
+            in: references, contentId: "logo", mimeType: "image/png", contentBase64Encoded: "AQ=="
         )
-        #expect(try images.array().map { try $0.attr("src") } == ["cid:logo%ZZ", "CID:Logo"])
+        let sources = try await document.select("img").array().map { try $0.attr("src") }
+        #expect(sources == ["cid:logo%ZZ", "CID:Logo"])
+    }
+
+    @Test("Cancelled injection returns the original body instead of a truncated one")
+    func cancelledInjectionKeepsBody() async throws {
+        let body = "<p>text</p><img src=\"cid:logo\">"
+        let attachment = Attachment(
+            partId: "1", mimeType: "image/png", size: 1, name: "synthetic.png",
+            disposition: .inline, contentId: "logo"
+        )
+        let task = Task {
+            while !Task.isCancelled {
+                await Task.yield()
+            }
+            return await BodyImageProcessor().injectImagesInBody(
+                body: body,
+                attachments: [attachment][...],
+                base64Images: [ImageBase64AndMime("AQ==", "image/png")]
+            )
+        }
+        task.cancel()
+
+        #expect(await task.value == body)
     }
 
     @Test("An empty body does not hide attachments")

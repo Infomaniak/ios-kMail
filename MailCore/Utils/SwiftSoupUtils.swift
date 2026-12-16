@@ -84,15 +84,24 @@ public struct SwiftSoupUtils {
     }
 
     public func extractInlineImageContentIds() async throws -> Set<String> {
-        let images = try await document.select("img[src]")
-        var contentIds = Set<String>()
-        for image in images {
-            let source = try image.attr("src")
-            if let contentId = Self.inlineImageContentId(from: source) {
-                contentIds.insert(contentId)
+        let references = try await Self.inlineImageReferences(in: document)
+        return Set(references.map(\.contentId))
+    }
+
+    static func inlineImageReferences(in document: Document) async throws -> [InlineImageReference] {
+        let elements = try await document.select("img[src]")
+        try Task.checkCancellation()
+
+        var references = [InlineImageReference]()
+        for element in elements {
+            for attribute in InlineImageReference.attributes(of: element) {
+                let source = try element.attr(attribute)
+                if let contentId = inlineImageContentId(from: source) {
+                    references.append(InlineImageReference(element: element, attribute: attribute, contentId: contentId))
+                }
             }
         }
-        return contentIds
+        return references
     }
 
     static func inlineImageContentId(from source: String) -> String? {
@@ -134,5 +143,19 @@ public struct SwiftSoupUtils {
 public extension SwiftSoupUtils {
     enum SwiftSoupError: Error {
         case elementNotFound
+    }
+}
+
+struct InlineImageReference {
+    let element: Element
+    let attribute: String
+    let contentId: String
+
+    static func attributes(of element: Element) -> [String] {
+        var attributes = [String]()
+        if element.tagName() == "img" && element.hasAttr("src") {
+            attributes.append("src")
+        }
+        return attributes
     }
 }

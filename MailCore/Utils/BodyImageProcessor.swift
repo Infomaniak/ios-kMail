@@ -98,7 +98,7 @@ public struct BodyImageProcessor {
 
         do {
             let document = try await SwiftSoup.parse(body)
-            let images = try await document.select("img[src]")
+            let references = try await SwiftSoupUtils.inlineImageReferences(in: document)
             for (index, attachment) in attachments.enumerated() {
                 guard !Task.isCancelled else {
                     break
@@ -110,7 +110,7 @@ public struct BodyImageProcessor {
                 }
 
                 try bodyImageMutator.replaceContentIdForBase64Image(
-                    in: images,
+                    in: references,
                     contentId: contentId,
                     mimeType: base64Image.mimeType,
                     contentBase64Encoded: base64Image.imageEncoded
@@ -119,7 +119,7 @@ public struct BodyImageProcessor {
             return try document.outerHtml()
         } catch {
             Logger.general.error("Failed to inject inline images")
-            return nil
+            return body
         }
     }
 
@@ -129,16 +129,14 @@ public struct BodyImageProcessor {
         }
 
         guard let htmlBody = try? await SwiftSoup.parse(body),
-              let imageElements = try? await htmlBody.select("img[src]") else {
+              let references = try? await SwiftSoupUtils.inlineImageReferences(in: htmlBody) else {
             return nil
         }
 
-        for imageElement in imageElements.array() {
-            guard let src = try? imageElement.attr("src"),
-                  let contentId = SwiftSoupUtils.inlineImageContentId(from: src) else { continue }
-            guard attachments.contains(where: { $0.contentId == contentId }) else { continue }
+        for reference in references {
+            guard attachments.contains(where: { $0.contentId == reference.contentId }) else { continue }
 
-            _ = try? imageElement.attr("data-cid", contentId)
+            _ = try? reference.element.attr("data-cid", reference.contentId)
         }
 
         guard let updatedBody = try? htmlBody.outerHtml() else {
@@ -150,15 +148,13 @@ public struct BodyImageProcessor {
 
 struct BodyImageMutator {
     func replaceContentIdForBase64Image(
-        in images: Elements,
+        in references: [InlineImageReference],
         contentId: String,
         mimeType: String,
         contentBase64Encoded: String
     ) throws {
-        for image in images {
-            let source = try image.attr("src")
-            guard SwiftSoupUtils.inlineImageContentId(from: source) == contentId else { continue }
-            try image.attr("src", "data:\(mimeType);base64,\(contentBase64Encoded)")
+        for reference in references where reference.contentId == contentId {
+            try reference.element.attr(reference.attribute, "data:\(mimeType);base64,\(contentBase64Encoded)")
         }
     }
 }
