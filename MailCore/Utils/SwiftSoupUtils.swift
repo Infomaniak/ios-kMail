@@ -89,7 +89,7 @@ public struct SwiftSoupUtils {
     }
 
     static func inlineImageReferences(in document: Document) async throws -> [InlineImageReference] {
-        let elements = try await document.select("img[src]")
+        let elements = try await document.select("img[src], [background]")
         try Task.checkCancellation()
 
         var references = [InlineImageReference]()
@@ -156,6 +156,13 @@ struct InlineImageReference {
         if element.tagName() == "img" && element.hasAttr("src") {
             attributes.append("src")
         }
+        if element.hasAttr("background") {
+            attributes.append("background")
+        }
         return attributes
+    }
+
+    static func restoredAttribute(of element: Element) -> String {
+        return element.tagName() == "img" ? "src" : "background"
     }
 }

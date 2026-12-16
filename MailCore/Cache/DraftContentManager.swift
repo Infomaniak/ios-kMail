@@ -244,8 +244,9 @@ public extension DraftContentManager {
         for attachment in attachments {
             guard let contentId = try? attachment.attr("data-cid") else { continue }
 
-            _ = try? attachment.removeAttr("src")
-            _ = try? attachment.attr("src", "cid:\(contentId)")
+            let attribute = InlineImageReference.restoredAttribute(of: attachment)
+            _ = try? attachment.removeAttr(attribute)
+            _ = try? attachment.attr(attribute, "cid:\(contentId)")
             _ = try? attachment.removeAttr("data-cid")
         }
 

@@ -100,6 +100,34 @@ struct InlineAttachmentTests {
         #expect(sources == ["cid:logo%ZZ", "CID:Logo"])
     }
 
+    @Test("CID background attributes are classified, injected and annotated")
+    func resolvesBackgroundAttributes() async throws {
+        let body = """
+        <table background="cid:background"><tr><td background="cid:background-cell">cell</td></tr></table>
+        """
+        let contentIds = try await SwiftSoupUtils(fromHTML: body).extractInlineImageContentIds()
+        #expect(contentIds == ["background", "background-cell"])
+
+        let processor = BodyImageProcessor()
+        let attachment = Attachment(
+            partId: "1", mimeType: "image/png", size: 1, name: "synthetic.png",
+            disposition: .inline, contentId: "background"
+        )
+        let annotatedBody = try #require(await processor.appendDataCIDAttributeToImages(body: body, attachments: [attachment]))
+        let renderedBody = try #require(await processor.injectImagesInBody(
+            body: annotatedBody,
+            attachments: [attachment][...],
+            base64Images: [ImageBase64AndMime("AQ==", "image/png")]
+        ))
+        let renderedDocument = try await SwiftSoup.parse(renderedBody)
+        let table = try #require(try await renderedDocument.select("table").first())
+        let cell = try #require(try await renderedDocument.select("td").first())
+        #expect(try table.attr("background") == "data:image/png;base64,AQ==")
+        #expect(try table.attr("data-cid") == "background")
+        #expect(InlineImageReference.restoredAttribute(of: table) == "background")
+        #expect(try cell.attr("background") == "cid:background-cell")
+    }
+
     @Test("Cancelled injection returns the original body instead of a truncated one")
     func cancelledInjectionKeepsBody() async throws {
         let body = "<p>text</p><img src=\"cid:logo\">"
