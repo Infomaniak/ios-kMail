@@ -61,6 +61,7 @@ struct AttachmentPreview: View {
             }
             .navigationTitle(attachment.name)
             .navigationBarTitleDisplayMode(.inline)
+            .attachmentsExporter(item: $downloadedAttachmentURLForMac) { [$0.url] }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     ToolbarCloseButton(dismissAction: dismiss)
@@ -99,9 +100,6 @@ struct AttachmentPreview: View {
                             .dynamicLabelStyle(sizeClass: sizeClass ?? .regular)
                         }
                         .disabled(previewURL == nil)
-                        .sheet(item: $downloadedAttachmentURLForMac) { downloadedAttachmentURLForMac in
-                            DocumentPicker(pickerType: .exportContent([downloadedAttachmentURLForMac.url]))
-                        }
                     }
 
                     Spacer()

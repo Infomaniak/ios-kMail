@@ -79,5 +79,9 @@ public struct DocumentPicker: UIViewControllerRepresentable {
             }
             parent.dismiss()
         }
+
+        public func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+            parent.dismiss()
+        }
     }
 }
