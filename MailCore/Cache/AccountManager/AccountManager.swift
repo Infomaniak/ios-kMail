@@ -373,6 +373,11 @@ public final class AccountManager: RefreshTokenDelegate, ObservableObject {
         }
     }
 
+    public func switchMailbox(objectId: String) {
+        guard let newMailbox = mailboxInfosManager.getMailbox(objectId: objectId) else { return }
+        switchMailbox(newMailbox: newMailbox)
+    }
+
     public func switchMailbox(newMailbox: Mailbox) {
         Task {
             self.setCurrentMailboxForCurrentAccount(mailbox: newMailbox, refresh: false)

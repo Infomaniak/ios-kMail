@@ -42,7 +42,7 @@ struct MailboxCell: View {
 
     @ModalState private var isShowingLockedView = false
 
-    let mailbox: Mailbox
+    let mailbox: UIMailbox
     var isSelected = false
 
     enum Style {
@@ -72,7 +72,7 @@ struct MailboxCell: View {
             case .account:
                 matomo.track(eventWithCategory: .account, name: "switchMailbox")
             }
-            accountManager.switchMailbox(newMailbox: mailbox)
+            accountManager.switchMailbox(objectId: mailbox.id)
             navigationDrawerState.close()
         }
         .mailFloatingPanel(isPresented: $isShowingLockedView) {
@@ -82,5 +82,5 @@ struct MailboxCell: View {
 }
 
 #Preview {
-    MailboxCell(mailbox: PreviewHelper.sampleMailbox, isSelected: true)
+    MailboxCell(mailbox: .preview, isSelected: true)
 }
