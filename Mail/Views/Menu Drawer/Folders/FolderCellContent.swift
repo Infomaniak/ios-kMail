@@ -147,8 +147,18 @@ struct FolderCellContent: View {
         .mailCustomAlert(item: $parentFolder) { folder in
             CreateFolderView(mode: .create, parentFolder: folder)
         }
-        .mailCustomAlert(item: $destructiveAlert) { item in
-            DestructiveActionAlertView(destructiveAlert: item)
+        .confirmationDialog(
+            destructiveAlert?.title ?? "",
+            isPresented: $destructiveAlert.isPresent(),
+            titleVisibility: .visible,
+            presenting: destructiveAlert
+        ) { alert in
+            Button(MailResourcesStrings.Localizable.buttonConfirm, role: .destructive) {
+                Task { await alert.confirm() }
+            }
+            Button(MailResourcesStrings.Localizable.buttonCancel, role: .cancel) {}
+        } message: { alert in
+            Text(alert.message)
         }
     }
 

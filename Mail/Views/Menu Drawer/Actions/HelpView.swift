@@ -16,6 +16,8 @@
  along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+import InfomaniakCoreCommonUI
+import InfomaniakDI
 import MailCore
 import MailCoreUI
 import MailResources
@@ -43,6 +45,8 @@ struct HelpView: View {
             shouldOpenUpdateVersionAlert: true
         )
     }
+
+    @LazyInjectService private var matomo: MatomoUtils
 
     @Environment(\.openURL) private var openURL
 
@@ -87,11 +91,23 @@ struct HelpView: View {
         .background(MailResourcesAsset.backgroundColor.swiftUIColor)
         .navigationTitle(MailResourcesStrings.Localizable.buttonHelp)
         .navigationBarTitleDisplayMode(.inline)
-        .mailCustomAlert(item: $updateVersionAlert) { action in
-            // swiftlint:disable:next trailing_closure
-            UpdateVersionAlertView(onLaterPressed: {
+        .confirmationDialog(
+            MailResourcesStrings.Localizable.updateVersionTitle,
+            isPresented: $updateVersionAlert.isPresent(),
+            titleVisibility: .visible,
+            presenting: updateVersionAlert
+        ) { action in
+            Button(MailResourcesStrings.Localizable.buttonUpdate) {
+                matomo.track(eventWithCategory: .updateVersion, name: "update")
+                openURL(DeeplinkConstants.iosPreferences)
+            }
+            Button(MailResourcesStrings.Localizable.buttonLater) {
+                matomo.track(eventWithCategory: .updateVersion, name: "later")
                 openURL(action.destination)
-            })
+            }
+            Button(MailResourcesStrings.Localizable.buttonCancel, role: .cancel) {}
+        } message: { _ in
+            Text(MailResourcesStrings.Localizable.updateVersionDescription)
         }
     }
 }

@@ -49,13 +49,12 @@ struct AttachmentsHeaderView: View {
                 .padding(.top, value: .medium)
             }
         }
-        .mailCustomAlert(item: $attachmentsManager.globalError) { error in
-            VStack {
-                Text(error.errorDescription ?? MailError.unknownError.errorDescription ?? "")
-                ModalButtonsView(primaryButtonTitle: MailResourcesStrings.Localizable.buttonClose, secondaryButtonTitle: nil) {
-                    attachmentsManager.objectWillChange.send()
-                }
-            }
+        .confirmationDialog(
+            attachmentsManager.globalError?.errorDescription ?? "",
+            isPresented: $attachmentsManager.globalError.isPresent(),
+            titleVisibility: .visible
+        ) {
+            Button(MailResourcesStrings.Localizable.buttonClose, role: .cancel) {}
         }
     }
 }

@@ -135,27 +135,50 @@ struct AIPropositionView: View {
                     }
                 }
             }
-            .mailCustomAlert(isPresented: $aiModel.isShowingReplaceBodyAlert) {
-                ReplaceMessageBodyView {
-                    Task {
-                        await aiModel.splitPropositionAndInsert(shouldReplaceBody: true)
-                    }
+            .confirmationDialog(
+                MailResourcesStrings.Localizable.aiReplacementDialogTitle,
+                isPresented: $aiModel.isShowingReplaceBodyAlert,
+                titleVisibility: .visible
+            ) {
+                Button(MailResourcesStrings.Localizable.aiReplacementDialogPositiveButton) {
+                    matomo.track(eventWithCategory: .aiWriter, name: "replacePropositionConfirm")
+                    Task { await aiModel.splitPropositionAndInsert(shouldReplaceBody: true) }
                 }
+                Button(MailResourcesStrings.Localizable.buttonCancel, role: .cancel) {}
+            } message: {
+                Text(MailResourcesStrings.Localizable.aiReplacementDialogDescription)
             }
-            .mailCustomAlert(item: $aiModel.isShowingReplaceSubjectAlert) { proposition in
-                ReplaceMessageSubjectView(subject: proposition.subject) { shouldReplaceSubject in
-                    Task {
-                        await aiModel.insertProposition(
-                            subject: shouldReplaceSubject ? proposition.subject : nil,
-                            body: proposition.body,
-                            shouldReplaceBody: proposition.shouldReplaceContent
-                        )
-                    }
+            .confirmationDialog(
+                MailResourcesStrings.Localizable.aiReplaceSubjectTitle,
+                isPresented: $aiModel.isShowingReplaceSubjectAlert.isPresent(),
+                titleVisibility: .visible,
+                presenting: aiModel.isShowingReplaceSubjectAlert
+            ) { proposition in
+                Button(MailResourcesStrings.Localizable.aiReplacementDialogPositiveButton) {
+                    matomo.track(eventWithCategory: .aiWriter, name: "replaceSubjectConfirm")
+                    insert(proposition, replacingSubject: true)
                 }
+                Button(MailResourcesStrings.Localizable.buttonNo) {
+                    matomo.track(eventWithCategory: .aiWriter, name: "keepSubject")
+                    insert(proposition, replacingSubject: false)
+                }
+                Button(MailResourcesStrings.Localizable.buttonCancel, role: .cancel) {}
+            } message: { proposition in
+                Text(MailResourcesStrings.Localizable.aiReplaceSubjectDescription(proposition.subject))
             }
             .ikButtonTheme(.aiWriter)
             .tint(MailResourcesAsset.aiColor.swiftUIColor)
             .matomoView(view: ["AI", "Proposition"])
+        }
+    }
+
+    private func insert(_ proposition: AIProposition, replacingSubject: Bool) {
+        Task {
+            await aiModel.insertProposition(
+                subject: replacingSubject ? proposition.subject : nil,
+                body: proposition.body,
+                shouldReplaceBody: proposition.shouldReplaceContent
+            )
         }
     }
 

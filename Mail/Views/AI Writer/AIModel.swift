@@ -234,6 +234,7 @@ extension AIModel {
     func didTapInsert() async {
         let shouldReplaceBody = await shouldOverrideBody()
         guard !shouldReplaceBody else {
+            matomo.track(eventWithCategory: .aiWriter, name: "replacePropositionDialog")
             isShowingReplaceBodyAlert = true
             return
         }
@@ -243,6 +244,7 @@ extension AIModel {
     func splitPropositionAndInsert(shouldReplaceBody: Bool) async {
         let (subject, body) = splitSubjectAndBody()
         if let subject, !subject.isEmpty && shouldOverrideSubject() {
+            matomo.track(eventWithCategory: .aiWriter, name: "replaceSubjectDialog")
             isShowingReplaceSubjectAlert = AIProposition(subject: subject, body: body, shouldReplaceContent: shouldReplaceBody)
         } else {
             await insertProposition(subject: subject, body: body, shouldReplaceBody: shouldReplaceBody)

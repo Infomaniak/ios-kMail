@@ -48,8 +48,14 @@ struct ExternalTagBottomView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .mailCustomAlert(isPresented: $isShowingExternalTagAlert) {
-                    ExternalRecipientView(externalTagState: externalTag, isDraft: true)
+                .confirmationDialog(
+                    externalTag.recipientTitle,
+                    isPresented: $isShowingExternalTagAlert,
+                    titleVisibility: .visible
+                ) {
+                    Button(MailResourcesStrings.Localizable.externalDialogConfirmButton, role: .cancel) {}
+                } message: {
+                    Text(externalTag.recipientDescription)
                 }
 
                 Button {

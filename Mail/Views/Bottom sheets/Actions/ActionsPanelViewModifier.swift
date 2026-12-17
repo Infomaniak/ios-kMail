@@ -17,6 +17,8 @@
  */
 
 import Foundation
+import InfomaniakCoreCommonUI
+import InfomaniakDI
 import MailCore
 import MailCoreUI
 import MailResources
@@ -44,6 +46,8 @@ extension View {
 }
 
 struct ActionsPanelViewModifier: ViewModifier {
+    @Environment(\.currentUser) private var currentUser
+
     @EnvironmentObject private var mailboxManager: MailboxManager
     @EnvironmentObject private var actionsManager: ActionsManager
     @EnvironmentObject private var actionsProvider: ActionsProvider
@@ -142,35 +146,87 @@ struct ActionsPanelViewModifier: ViewModifier {
                            title: MailResourcesStrings.Localizable.blockAnExpeditorTitle) { blockSenderState in
             BlockSenderView(recipientsToMessage: blockSenderState.recipientsToMessage, origin: listActionOrigin)
         }
-        .mailCustomAlert(item: $blockSenderAlert) { blockSenderState in
-            ConfirmationBlockRecipientView(
-                recipients: blockSenderState.recipients,
-                reportedMessages: blockSenderState.messages,
-                origin: listActionOrigin
-            )
+        .confirmationDialog(
+            blockSenderAlert?.recipients
+                .blockConfirmationTitle(currentUser: currentUser.value, mailboxManager: mailboxManager) ?? "",
+            isPresented: $blockSenderAlert.isPresent(),
+            titleVisibility: .visible,
+            presenting: blockSenderAlert
+        ) { alert in
+            Button(MailResourcesStrings.Localizable.buttonBlockAnExpeditor, role: .destructive) {
+                @InjectService var matomo: MatomoUtils
+                matomo.track(eventWithCategory: .blockUserAction, name: "confirmSelectedUser")
+                Task {
+                    try? await actionsManager.performAction(target: alert.messages, action: .block, origin: listActionOrigin)
+                }
+            }
+            Button(MailResourcesStrings.Localizable.buttonCancel, role: .cancel) {}
+        } message: { alert in
+            Text(alert.recipients.blockConfirmationMessage)
         }
-        .mailCustomAlert(
-            item: $reportedForDisplayProblemMessage
+        .confirmationDialog(
+            MailResourcesStrings.Localizable.reportDisplayProblemTitle,
+            isPresented: $reportedForDisplayProblemMessage.isPresent(),
+            titleVisibility: .visible,
+            presenting: reportedForDisplayProblemMessage
         ) { message in
-            ReportDisplayProblemView(message: message)
+            Button(MailResourcesStrings.Localizable.buttonAccept) {
+                Task { await mailboxManager.reportDisplayProblem(message: message) }
+            }
+            Button(MailResourcesStrings.Localizable.buttonRefuse, role: .cancel) {}
+        } message: { _ in
+            Text(MailResourcesStrings.Localizable.reportDisplayProblemDescription)
         }
-        .mailCustomAlert(
-            item: $reportedForPhishingMessages
+        .confirmationDialog(
+            MailResourcesStrings.Localizable.reportPhishingTitle,
+            isPresented: $reportedForPhishingMessages.isPresent(),
+            titleVisibility: .visible,
+            presenting: reportedForPhishingMessages
         ) { messages in
-            ReportPhishingView(
-                messagesWithDuplicates: messages,
-                distinctMessageCount: messages.count,
-                completionHandler: completionHandler
-            )
+            Button(MailResourcesStrings.Localizable.buttonConfirm) {
+                Task {
+                    await mailboxManager.reportPhishing(messages: messages)
+                    completionHandler?(.spam)
+                }
+            }
+            Button(MailResourcesStrings.Localizable.buttonCancel, role: .cancel) {}
+        } message: { messages in
+            Text(MailResourcesStrings.Localizable.reportPhishingDescription(messages.count))
         }
-        .mailCustomAlert(item: $destructiveAlert) { item in
-            DestructiveActionAlertView(destructiveAlert: item)
+        .confirmationDialog(
+            destructiveAlert?.title ?? "",
+            isPresented: $destructiveAlert.isPresent(),
+            titleVisibility: .visible,
+            presenting: destructiveAlert
+        ) { alert in
+            Button(MailResourcesStrings.Localizable.buttonConfirm, role: .destructive) {
+                Task { await alert.confirm() }
+            }
+            Button(MailResourcesStrings.Localizable.buttonCancel, role: .cancel) {}
+        } message: { alert in
+            Text(alert.message)
         }
-        .mailCustomAlert(item: $messagesToDownload) { messages in
-            ConfirmationSaveThreadInKdrive(targetMessages: messages)
+        .confirmationDialog(
+            Action.saveThreadInkDrive.title,
+            isPresented: $messagesToDownload.isPresent(),
+            titleVisibility: .visible,
+            presenting: messagesToDownload
+        ) { messages in
+            Button(MailResourcesStrings.Localizable.buttonConfirm) {
+                Task { await mailboxManager.saveInKdrive(messages: messages) }
+            }
+            Button(MailResourcesStrings.Localizable.buttonCancel, role: .cancel) {}
+        } message: { _ in
+            Text(MailResourcesStrings.Localizable.downloadAlertDescription)
         }
-        .mailCustomAlert(item: $noReplyAlert) { state in
-            NoReplyAlertView(action: state.action)
+        .confirmationDialog(
+            MailResourcesStrings.Localizable.alertSenderNoReply,
+            isPresented: $noReplyAlert.isPresent(),
+            titleVisibility: .visible,
+            presenting: noReplyAlert
+        ) { alert in
+            Button(MailResourcesStrings.Localizable.buttonContinue, action: alert.action)
+            Button(MailResourcesStrings.Localizable.buttonClose, role: .cancel) {}
         }
         .snoozedFloatingPanel(
             messages: messagesToSnooze,

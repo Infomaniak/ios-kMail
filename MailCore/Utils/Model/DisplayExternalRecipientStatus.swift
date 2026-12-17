@@ -60,6 +60,28 @@ public struct DisplayExternalRecipientStatus {
             }
         }
 
+        public var recipientDescription: String {
+            switch self {
+            case .none:
+                return ""
+            case .one(let recipient, _):
+                return MailResourcesStrings.Localizable.externalDialogDescriptionRecipient(recipient.email)
+            case .many:
+                return MailResourcesStrings.Localizable.externalDialogDescriptionRecipientPlural
+            }
+        }
+
+        public var expeditorDescription: String {
+            switch self {
+            case .none:
+                return ""
+            case .one(let recipient, _):
+                return MailResourcesStrings.Localizable.externalDialogDescriptionExpeditor(recipient.email)
+            case .many:
+                return MailResourcesStrings.Localizable.externalDialogDescriptionExpeditorPlural
+            }
+        }
+
         public var tag: String {
             switch self {
             case .one(_, let type), .many(let type):

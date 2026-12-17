@@ -166,8 +166,14 @@ struct MessageHeaderSummaryView: View {
             }
         }
         .background(MailResourcesAsset.backgroundColor.swiftUIColor)
-        .mailCustomAlert(item: $noReplyAlert) { state in
-            NoReplyAlertView(action: state.action)
+        .confirmationDialog(
+            MailResourcesStrings.Localizable.alertSenderNoReply,
+            isPresented: $noReplyAlert.isPresent(),
+            titleVisibility: .visible,
+            presenting: noReplyAlert
+        ) { alert in
+            Button(MailResourcesStrings.Localizable.buttonContinue, action: alert.action)
+            Button(MailResourcesStrings.Localizable.buttonClose, role: .cancel) {}
         }
         .euriaFloatingPanel(
             message: $euriaMessage,

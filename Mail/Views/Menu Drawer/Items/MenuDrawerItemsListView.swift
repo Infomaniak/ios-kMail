@@ -76,6 +76,8 @@ struct MenuDrawerItemsAdvancedListView: View {
 }
 
 struct MenuDrawerItemsHelpListView: View {
+    @LazyInjectService private var matomo: MatomoUtils
+
     @Environment(\.openURL) private var openURL
     @Environment(\.currentUser) private var currentUser
 
@@ -114,8 +116,22 @@ struct MenuDrawerItemsHelpListView: View {
         .sheet(isPresented: $isShowingBugTracker) {
             BugTrackerView(isPresented: $isShowingBugTracker)
         }
-        .mailCustomAlert(isPresented: $isShowingUpdateVersionAlert) {
-            UpdateVersionAlertView(onLaterPressed: sendFeedback)
+        .confirmationDialog(
+            MailResourcesStrings.Localizable.updateVersionTitle,
+            isPresented: $isShowingUpdateVersionAlert,
+            titleVisibility: .visible
+        ) {
+            Button(MailResourcesStrings.Localizable.buttonUpdate) {
+                matomo.track(eventWithCategory: .updateVersion, name: "update")
+                openURL(DeeplinkConstants.iosPreferences)
+            }
+            Button(MailResourcesStrings.Localizable.buttonLater) {
+                matomo.track(eventWithCategory: .updateVersion, name: "later")
+                sendFeedback()
+            }
+            Button(MailResourcesStrings.Localizable.buttonCancel, role: .cancel) {}
+        } message: {
+            Text(MailResourcesStrings.Localizable.updateVersionDescription)
         }
     }
 

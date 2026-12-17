@@ -65,24 +65,25 @@ struct SettingsThreadModeView: View {
         .background(MailResourcesAsset.backgroundColor.swiftUIColor)
         .navigationTitle(MailResourcesStrings.Localizable.settingsThreadModeTitle)
         .navigationBarTitleDisplayMode(.inline)
-        .mailCustomAlert(item: $threadModeSettingUpdate) { threadModeUpdate in
-            VStack(alignment: .leading, spacing: 24) {
-                Text(MailResourcesStrings.Localizable.settingsThreadModeWarningTitle(threadModeUpdate.newSetting.title))
-                    .textStyle(.bodyMedium)
-                Text(MailResourcesStrings.Localizable.settingsThreadModeWarningDescription)
-                    .textStyle(.bodySecondary)
-                ModalButtonsView(
-                    primaryButtonTitle: MailResourcesStrings.Localizable.buttonConfirm,
-                    secondaryButtonTitle: MailResourcesStrings.Localizable.buttonCancel
-                ) {
-                    selectedValue = threadModeUpdate.newSetting
-                    Task {
-                        await accountManager.cleanAllRealms()
-                        UserDefaults.shared.threadMode = selectedValue
-                    }
-                }
+        .confirmationDialog(
+            MailResourcesStrings.Localizable.settingsThreadModeWarningTitle(threadModeSettingUpdate?.newSetting.title ?? ""),
+            isPresented: $threadModeSettingUpdate.isPresent(),
+            titleVisibility: .visible,
+            presenting: threadModeSettingUpdate
+        ) { threadModeUpdate in
+            Button(MailResourcesStrings.Localizable.buttonConfirm) {
+                Task { await updateThreadMode(threadModeUpdate.newSetting) }
             }
+            Button(MailResourcesStrings.Localizable.buttonCancel, role: .cancel) {}
+        } message: { _ in
+            Text(MailResourcesStrings.Localizable.settingsThreadModeWarningDescription)
         }
+    }
+
+    private func updateThreadMode(_ newSetting: ThreadMode) async {
+        selectedValue = newSetting
+        await accountManager.cleanAllRealms()
+        UserDefaults.shared.threadMode = newSetting
     }
 }
 

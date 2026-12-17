@@ -113,11 +113,27 @@ struct CompactToolbarModifier: ViewModifier {
                     }
                 }
             }
-            .mailCustomAlert(item: $destructiveAlert) { item in
-                DestructiveActionAlertView(destructiveAlert: item)
+            .confirmationDialog(
+                destructiveAlert?.title ?? "",
+                isPresented: $destructiveAlert.isPresent(),
+                titleVisibility: .visible,
+                presenting: destructiveAlert
+            ) { alert in
+                Button(MailResourcesStrings.Localizable.buttonConfirm, role: .destructive) {
+                    Task { await alert.confirm() }
+                }
+                Button(MailResourcesStrings.Localizable.buttonCancel, role: .cancel) {}
+            } message: { alert in
+                Text(alert.message)
             }
-            .mailCustomAlert(item: $noReplyAlert) { state in
-                NoReplyAlertView(action: state.action)
+            .confirmationDialog(
+                MailResourcesStrings.Localizable.alertSenderNoReply,
+                isPresented: $noReplyAlert.isPresent(),
+                titleVisibility: .visible,
+                presenting: noReplyAlert
+            ) { alert in
+                Button(MailResourcesStrings.Localizable.buttonContinue, action: alert.action)
+                Button(MailResourcesStrings.Localizable.buttonClose, role: .cancel) {}
             }
             .sheet(item: $messagesToMove) { messages in
                 MoveEmailView(

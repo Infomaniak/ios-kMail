@@ -223,6 +223,8 @@ public class ActionsManager: ObservableObject {
                 origin.nearestReportedForPhishingMessagesAlert?.wrappedValue = messagesFromFolder
             }
         case .reportDisplayProblem:
+            @InjectService var matomo: MatomoUtils
+            matomo.track(view: [MatomoUtils.View.bottomSheet.displayName, "ReportDisplayProblemView"])
             Task { @MainActor in
                 origin.nearestReportedForDisplayProblemMessageAlert?.wrappedValue = messagesWithDuplicates.first
             }

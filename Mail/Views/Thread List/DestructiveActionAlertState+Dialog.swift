@@ -16,15 +16,20 @@
  along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
-import DesignSystem
 import InfomaniakCoreCommonUI
-import InfomaniakCoreSwiftUI
 import InfomaniakDI
 import MailCore
 import MailResources
-import SwiftUI
 
 extension DestructiveActionAlertState {
+    func confirm() async {
+        if case .flushFolder(let frozenFolder) = type, let frozenFolder {
+            @InjectService var matomo: MatomoUtils
+            matomo.track(eventWithCategory: .threadList, name: "empty\(frozenFolder.matomoName.capitalized)Confirm")
+        }
+        await completion()
+    }
+
     var title: String {
         switch type {
         case .flushFolder(let frozenFolder):
@@ -57,61 +62,22 @@ extension DestructiveActionAlertState {
         }
     }
 
-    var description: AttributedString {
+    var message: String {
         switch type {
         case .flushFolder:
-            return AttributedString(MailResourcesStrings.Localizable.threadListEmptyFolderAlertDescription)
-
+            return MailResourcesStrings.Localizable.threadListEmptyFolderAlertDescription
         case .permanentlyDelete(let impactedMessages):
-            return AttributedString(MailResourcesStrings.Localizable
-                .threadListDeletionConfirmationAlertDescription(impactedMessages))
-
+            return MailResourcesStrings.Localizable.threadListDeletionConfirmationAlertDescription(impactedMessages)
         case .deleteSnooze(let impactedMessages):
-            return AttributedString(MailResourcesStrings.Localizable.snoozeDeleteConfirmAlertDescription(impactedMessages))
-
+            return MailResourcesStrings.Localizable.snoozeDeleteConfirmAlertDescription(impactedMessages)
         case .archiveSnooze(let impactedMessages):
-            return AttributedString(MailResourcesStrings.Localizable.snoozeArchiveConfirmAlertDescription(impactedMessages))
-
+            return MailResourcesStrings.Localizable.snoozeArchiveConfirmAlertDescription(impactedMessages)
         case .moveSnooze(let impactedMessages):
-            return AttributedString(MailResourcesStrings.Localizable.snoozeMoveConfirmAlertDescription(impactedMessages))
-
+            return MailResourcesStrings.Localizable.snoozeMoveConfirmAlertDescription(impactedMessages)
         case .deleteFolder(let folder):
-            var attributedDescription = AttributedString(MailResourcesStrings.Localizable
-                .deleteFolderDialogDescription(folder.name))
-            if let range = attributedDescription.range(of: folder.name) {
-                attributedDescription[range].font = MailTextStyle.bodyMedium.font
-            }
-            return attributedDescription
-
+            return MailResourcesStrings.Localizable.deleteFolderDialogDescription(folder.name)
         case .deleteSchedule(let impactedThreadCount):
-            return AttributedString(MailResourcesStrings.Localizable.scheduleDeleteConfirmAlertDescription(impactedThreadCount))
+            return MailResourcesStrings.Localizable.scheduleDeleteConfirmAlertDescription(impactedThreadCount)
         }
     }
-}
-
-struct DestructiveActionAlertView: View {
-    let destructiveAlert: DestructiveActionAlertState
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: IKPadding.large) {
-            Text(destructiveAlert.title)
-                .textStyle(.bodyMedium)
-
-            Text(destructiveAlert.description)
-                .multilineTextAlignment(.leading)
-                .textStyle(.body)
-
-            ModalButtonsView(primaryButtonTitle: MailResourcesStrings.Localizable.buttonConfirm) {
-                if case .flushFolder(let frozenFolder) = destructiveAlert.type, let frozenFolder {
-                    @InjectService var matomo: MatomoUtils
-                    matomo.track(eventWithCategory: .threadList, name: "empty\(frozenFolder.matomoName.capitalized)Confirm")
-                }
-                await destructiveAlert.completion()
-            }
-        }
-    }
-}
-
-#Preview {
-    DestructiveActionAlertView(destructiveAlert: DestructiveActionAlertState(type: .deleteSnooze(10)) { /* Preview */ })
 }

@@ -42,6 +42,8 @@ private extension View {
 struct ThreadListView: View {
     @InjectService private var platformDetector: PlatformDetectable
 
+    @Environment(\.openURL) private var openURL
+
     @EnvironmentObject private var mainViewState: MainViewState
 
     @AppStorage(UserDefaults.shared.key(.threadDensity)) private var threadDensity = DefaultPreferences.threadDensity
@@ -256,19 +258,69 @@ struct ThreadListView: View {
         .task(id: viewModel.mailboxManager.mailbox.id) {
             updateFetchingTask()
         }
-        .mailCustomAlert(item: $mainViewState.destructiveAlert) { item in
-            DestructiveActionAlertView(destructiveAlert: item)
+        .confirmationDialog(
+            mainViewState.destructiveAlert?.title ?? "",
+            isPresented: $mainViewState.destructiveAlert.isPresent(),
+            titleVisibility: .visible,
+            presenting: mainViewState.destructiveAlert
+        ) { alert in
+            Button(MailResourcesStrings.Localizable.buttonConfirm, role: .destructive) {
+                Task { await alert.confirm() }
+            }
+            Button(MailResourcesStrings.Localizable.buttonCancel, role: .cancel) {}
+        } message: { alert in
+            Text(alert.message)
         }
-        .mailCustomAlert(isPresented: $isShowingUpdateAlert) {
-            // swiftlint:disable:next trailing_closure
-            UpdateVersionAlertView(onDismiss: {
+        .confirmationDialog(
+            MailResourcesStrings.Localizable.updateVersionTitle,
+            isPresented: $isShowingUpdateAlert,
+            titleVisibility: .visible
+        ) {
+            Button(MailResourcesStrings.Localizable.buttonUpdate) {
+                @InjectService var matomo: MatomoUtils
+                matomo.track(eventWithCategory: .updateVersion, name: "update")
+                openURL(DeeplinkConstants.iosPreferences)
+            }
+            Button(MailResourcesStrings.Localizable.buttonLater) {
+                @InjectService var matomo: MatomoUtils
+                matomo.track(eventWithCategory: .updateVersion, name: "later")
+            }
+            Button(MailResourcesStrings.Localizable.buttonCancel, role: .cancel) {}
+        } message: {
+            Text(MailResourcesStrings.Localizable.updateVersionDescription)
+        }
+        .onChange(of: isShowingUpdateAlert) { isShowing in
+            if !isShowing {
                 hasDismissedUpdateVersionView = true
-            })
+            }
         }
-        .mailCustomAlert(item: $mainViewState.modifiedScheduleDraftResource) { container in
-            ModifyMessageScheduleAlertView(draftResource: container.draftResource)
+        .confirmationDialog(
+            MailResourcesStrings.Localizable.editSendTitle,
+            isPresented: $mainViewState.modifiedScheduleDraftResource.isPresent(),
+            titleVisibility: .visible,
+            presenting: mainViewState.modifiedScheduleDraftResource
+        ) { container in
+            Button(MailResourcesStrings.Localizable.buttonModify) {
+                Task { await modifySchedule(draftResource: container.draftResource) }
+            }
+            Button(MailResourcesStrings.Localizable.buttonCancel, role: .cancel) {}
+        } message: { _ in
+            Text(MailResourcesStrings.Localizable.editSendDescription)
         }
         .matomoView(view: [MatomoUtils.View.threadListView.displayName, "Main"])
+    }
+
+    private func modifySchedule(draftResource: String) async {
+        await tryOrDisplayError {
+            let mailboxManager = viewModel.mailboxManager
+            try await mailboxManager.moveScheduleToDraft(draftResource: draftResource)
+            guard let draft = try await mailboxManager.loadRemotely(from: draftResource) else { return }
+            DraftUtils.editDraft(
+                from: draft,
+                mailboxManager: mailboxManager,
+                composeMessageIntent: $mainViewState.composeMessageIntent
+            )
+        }
     }
 
     private func updateFetchingTask() {

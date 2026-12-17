@@ -45,8 +45,14 @@ struct ThreadTagsListView: View {
                             backgroundColor: MailResourcesAsset.yellowColor
                         )
                 }
-                .mailCustomAlert(isPresented: $isShowingExternalTagAlert) {
-                    ExternalRecipientView(externalTagState: externalTag, isDraft: false)
+                .confirmationDialog(
+                    externalTag.expeditorTitle,
+                    isPresented: $isShowingExternalTagAlert,
+                    titleVisibility: .visible
+                ) {
+                    Button(MailResourcesStrings.Localizable.externalDialogConfirmButton, role: .cancel) {}
+                } message: {
+                    Text(externalTag.expeditorDescription)
                 }
             }
 

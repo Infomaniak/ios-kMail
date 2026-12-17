@@ -129,8 +129,17 @@ struct SettingsNotificationsView: View {
         .onDisappear {
             updateTopicsForCurrentUserIfNeeded()
         }
-        .mailCustomAlert(isPresented: $showAlertNotification) {
-            SettingsNotificationsInstructionsView()
+        .confirmationDialog(
+            MailResourcesStrings.Localizable.alertNotificationsDisabledTitle,
+            isPresented: $showAlertNotification,
+            titleVisibility: .visible
+        ) {
+            Button(MailResourcesStrings.Localizable.alertNotificationsDisabledButton) {
+                DeeplinkConstants.presentsNotificationSettings()
+            }
+            Button(MailResourcesStrings.Localizable.buttonCancel, role: .cancel) {}
+        } message: {
+            Text(MailResourcesStrings.Localizable.alertNotificationsDisabledDescription.replacingOccurrences(of: "**", with: ""))
         }
         .matomoView(view: [MatomoUtils.View.settingsView.displayName, "Notifications"])
     }

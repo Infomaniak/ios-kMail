@@ -27,10 +27,13 @@ import SwiftModalPresentation
 import SwiftUI
 
 struct BlockSenderView: View {
+    @LazyInjectService private var matomo: MatomoUtils
+
     @Environment(\.dismiss) private var dismiss
     @Environment(\.currentUser) private var currentUser
 
     @EnvironmentObject private var mailboxManager: MailboxManager
+    @EnvironmentObject private var actionsManager: ActionsManager
 
     @State private var selectedRecipient: Recipient?
     @State private var recipients = [Recipient]()
@@ -44,7 +47,6 @@ struct BlockSenderView: View {
                 Button {
                     selectedRecipient = recipient
 
-                    @InjectService var matomo: MatomoUtils
                     matomo.track(eventWithCategory: .blockUserAction, name: "selectUser")
                 } label: {
                     RecipientCell(recipient: recipient, contextUser: currentUser.value, contextMailboxManager: mailboxManager)
@@ -56,14 +58,18 @@ struct BlockSenderView: View {
                 }
             }
         }
-        .mailCustomAlert(item: $selectedRecipient) { recipient in
-            ConfirmationBlockRecipientView(
-                recipients: [recipient],
-                reportedMessages: [recipientsToMessage[recipient]!],
-                origin: origin
-            ) {
-                dismiss()
+        .confirmationDialog(
+            blockConfirmationTitle,
+            isPresented: $selectedRecipient.isPresent(),
+            titleVisibility: .visible,
+            presenting: selectedRecipient
+        ) { recipient in
+            Button(MailResourcesStrings.Localizable.buttonBlockAnExpeditor, role: .destructive) {
+                block(recipient)
             }
+            Button(MailResourcesStrings.Localizable.buttonCancel, role: .cancel) {}
+        } message: { recipient in
+            Text([recipient].blockConfirmationMessage)
         }
         .onAppear {
             recipients = recipientsToMessage.keys
@@ -72,6 +78,19 @@ struct BlockSenderView: View {
                     let name2 = ($1.name.isEmpty ? $1.email : $1.name)
                     return name1.caseInsensitiveCompare(name2) == .orderedAscending
                 }
+        }
+    }
+
+    private var blockConfirmationTitle: String {
+        guard let selectedRecipient else { return "" }
+        return [selectedRecipient].blockConfirmationTitle(currentUser: currentUser.value, mailboxManager: mailboxManager)
+    }
+
+    private func block(_ recipient: Recipient) {
+        matomo.track(eventWithCategory: .blockUserAction, name: "confirmSelectedUser")
+        Task {
+            try? await actionsManager.performAction(target: [recipientsToMessage[recipient]!], action: .block, origin: origin)
+            dismiss()
         }
     }
 }

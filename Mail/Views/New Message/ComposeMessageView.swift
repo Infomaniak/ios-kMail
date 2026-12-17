@@ -60,16 +60,6 @@ enum ComposeViewFieldType: Hashable {
     }
 }
 
-struct NewMessageAlert: Identifiable {
-    let id = UUID()
-    let type: NewMessageAlertType
-}
-
-enum NewMessageAlertType {
-    case emptySubject(handler: () -> Void)
-    case attachmentsReminder(handler: () -> Void)
-}
-
 class EditorBox {
     weak var editor: RichHTMLEditorView?
 }
@@ -88,8 +78,9 @@ struct ComposeMessageView: View {
 
     @State private var isLoadingContent = true
     @State private var isSyncingDrafts = false
-    @ModalState(context: ContextKeys.compose) private var isShowingCancelAttachmentsError = false
-    @ModalState(wrappedValue: nil, context: ContextKeys.compose) private var isShowingAlert: NewMessageAlert?
+    @ModalState(context: ContextKeys.compose) private var isShowingCancelAttachmentsDialog = false
+    @ModalState(context: ContextKeys.compose) private var isShowingEmptySubjectDialog = false
+    @ModalState(context: ContextKeys.compose) private var isShowingAttachmentsReminderDialog = false
     @State private var autocompletionType: ComposeViewFieldType?
     @State private var currentSignature: Signature?
     @State private var initialAttachments = [Attachable]()
@@ -420,18 +411,39 @@ struct ComposeMessageView: View {
         ) { template in
             await insertTemplate(template)
         }
-        .mailCustomAlert(item: $isShowingAlert) { alert in
-            switch alert.type {
-            case .emptySubject(let handler):
-                EmptySubjectView(actionHandler: handler)
-            case .attachmentsReminder(let handler):
-                AttachmentsReminderView(actionHandler: handler)
-            }
+        .confirmationDialog(
+            MailResourcesStrings.Localizable.errorCancelAttachmentsUploadInProgress,
+            isPresented: $isShowingCancelAttachmentsDialog,
+            titleVisibility: .visible
+        ) {
+            Button(MailResourcesStrings.Localizable.buttonClose, role: .destructive, action: dismissMessageView)
+            Button(MailResourcesStrings.Localizable.buttonCancel, role: .cancel) {}
         }
-        .mailCustomAlert(isPresented: $isShowingCancelAttachmentsError) {
-            AttachmentsUploadInProgressErrorView {
-                dismissMessageView()
+        .confirmationDialog(
+            MailResourcesStrings.Localizable.emailWithoutSubjectTitle,
+            isPresented: $isShowingEmptySubjectDialog,
+            titleVisibility: .visible
+        ) {
+            Button(MailResourcesStrings.Localizable.buttonContinue) {
+                matomo.track(eventWithCategory: .newMessage, name: "sendWithoutSubjectConfirm")
+                trySendingMessage(skipSubjectCheck: true)
             }
+            Button(MailResourcesStrings.Localizable.buttonCancel, role: .cancel) {}
+        } message: {
+            Text(MailResourcesStrings.Localizable.emailWithoutSubjectDescription)
+        }
+        .confirmationDialog(
+            MailResourcesStrings.Localizable.attachmentsReminderTitle,
+            isPresented: $isShowingAttachmentsReminderDialog,
+            titleVisibility: .visible
+        ) {
+            Button(MailResourcesStrings.Localizable.send) {
+                matomo.track(eventWithCategory: .newMessage, name: "sendAnyway")
+                trySendingMessage(skipSubjectCheck: true, skipAttachmentsCheck: true)
+            }
+            Button(MailResourcesStrings.Localizable.buttonCancel, role: .cancel) {}
+        } message: {
+            Text(MailResourcesStrings.Localizable.attachmentsReminderDescription)
         }
         .mailDiscoveryPresenter(isPresented: $aiModel.isShowingDiscovery) {
             DiscoveryView(item: .aiDiscovery) {
@@ -493,7 +505,7 @@ struct ComposeMessageView: View {
 
     private func didTouchDismiss() {
         guard attachmentsManager.allAttachmentsUploaded else {
-            isShowingCancelAttachmentsError = true
+            isShowingCancelAttachmentsDialog = true
             return
         }
 
@@ -552,23 +564,13 @@ struct ComposeMessageView: View {
 
         guard !draft.subject.isEmpty || skipSubjectCheck else {
             matomo.track(eventWithCategory: .newMessage, name: "sendWithoutSubject")
-            isShowingAlert = NewMessageAlert(type: .emptySubject {
-                trySendingMessage(
-                    skipSubjectCheck: true,
-                    skipAttachmentsCheck: skipAttachmentsCheck
-                )
-            })
+            isShowingEmptySubjectDialog = true
             return
         }
 
         let shouldShowAttachmentsAlert = shouldShowAttachmentsReminderAlert(skipAttachmentsCheck: skipAttachmentsCheck)
         if shouldShowAttachmentsAlert {
-            isShowingAlert = NewMessageAlert(type: .attachmentsReminder {
-                trySendingMessage(
-                    skipSubjectCheck: skipSubjectCheck,
-                    skipAttachmentsCheck: true
-                )
-            })
+            isShowingAttachmentsReminderDialog = true
             return
         }
 

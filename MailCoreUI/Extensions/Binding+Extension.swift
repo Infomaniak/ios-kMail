@@ -1,6 +1,6 @@
 /*
  Infomaniak Mail - iOS App
- Copyright (C) 2024 Infomaniak Network SA
+ Copyright (C) 2026 Infomaniak Network SA
 
  This program is free software: you can redistribute it and/or modify
  it under the terms of the GNU General Public License as published by
@@ -16,20 +16,18 @@
  along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
-import InfomaniakCoreSwiftUI
-import MailResources
 import SwiftUI
 
-struct AttachmentsUploadInProgressErrorView: View {
-    let confirmHandler: () -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 24) {
-            Text(MailResourcesStrings.Localizable.errorCancelAttachmentsUploadInProgress)
-                .textStyle(.bodyMedium)
-            ModalButtonsView(primaryButtonTitle: MailResourcesStrings.Localizable.buttonClose) {
-                confirmHandler()
+public extension Binding {
+    /// `true` while the optional value is set; setting it to `false` resets the value to `nil`.
+    func isPresent<Wrapped>() -> Binding<Bool> where Value == Wrapped? {
+        Binding<Bool>(
+            get: { wrappedValue != nil },
+            set: { isPresented in
+                if !isPresented {
+                    wrappedValue = nil
+                }
             }
-        }
+        )
     }
 }
