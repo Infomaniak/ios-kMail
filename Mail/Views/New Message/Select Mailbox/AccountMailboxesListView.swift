@@ -25,6 +25,8 @@ import SwiftUI
 struct AccountMailboxesListView: View {
     @EnvironmentObject private var mailboxManager: MailboxManager
 
+    @State private var mailboxes: [UIMailbox] = []
+
     let user: UserProfile
     var selectedMailbox: Mailbox?
 
@@ -32,8 +34,13 @@ struct AccountMailboxesListView: View {
 
     var body: some View {
         Menu {
-            ForEachMailboxView(userId: user.id) { mailbox in
-                AccountMailboxCell(mailbox: mailbox, selectedMailbox: selectedMailbox, selectMailbox: selectMailbox)
+            ForEachMailboxView(mailboxes: mailboxes) { mailbox in
+                AccountMailboxCell(mailbox: mailbox, selectedMailbox: selectedMailbox) { mailbox in
+                    @InjectService var mailboxInfosManager: MailboxInfosManager
+                    if let mailbox = mailboxInfosManager.getMailbox(objectId: mailbox.id) {
+                        selectMailbox(mailbox)
+                    }
+                }
             }
         } label: {
             AccountHeaderCell(
@@ -43,6 +50,7 @@ struct AccountMailboxesListView: View {
                 type: .selectComposeMailbox
             )
         }
+        .observeMailboxes(for: user.id, into: $mailboxes)
     }
 }
 

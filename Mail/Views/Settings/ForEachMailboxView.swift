@@ -18,33 +18,68 @@
 
 import InfomaniakDI
 import MailCore
-import RealmSwift
+import MailCoreUI
 import SwiftUI
 
 struct ForEachMailboxView<Content: View>: View {
-    @ObservedResults private var mailboxes: Results<Mailbox>
+    let mailboxes: [UIMailbox]
+    let content: (UIMailbox) -> Content
 
-    var sortedMailboxes: [Mailbox] {
-        let sorted = Array(mailboxes).webmailSorted()
-        return sorted
-    }
-
-    let content: (Mailbox) -> Content
-
-    init(userId: Int, excludedMailboxIds: [Int] = [], @ViewBuilder content: @escaping (Mailbox) -> Content) {
+    init(mailboxes: [UIMailbox], @ViewBuilder content: @escaping (UIMailbox) -> Content) {
+        self.mailboxes = mailboxes
         self.content = content
-        let configuration = {
-            @InjectService var mailboxInfosManager: MailboxInfosManager
-            return mailboxInfosManager.realmConfiguration
-        }()
-        _mailboxes = ObservedResults(Mailbox.self, configuration: configuration) {
-            $0.userId == userId && !$0.mailboxId.in(excludedMailboxIds)
-        }
     }
 
     var body: some View {
-        ForEach(sortedMailboxes) { mailbox in
+        ForEach(mailboxes) { mailbox in
             content(mailbox)
         }
+    }
+}
+
+private struct ObserveMailboxesModifier: ViewModifier {
+    @Binding private var mailboxes: [UIMailbox]
+
+    let userId: Int
+    let excludedMailboxIds: [String]
+
+    private var observationId: [String] {
+        return [String(userId)] + excludedMailboxIds
+    }
+
+    init(mailboxes: Binding<[UIMailbox]>, userId: Int, excludedMailboxIds: [String]) {
+        _mailboxes = mailboxes
+        self.userId = userId
+        self.excludedMailboxIds = excludedMailboxIds
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .task(id: observationId) {
+                await observeMailboxes()
+            }
+    }
+
+    private func observeMailboxes() async {
+        @InjectService var mailboxInfosManager: MailboxInfosManager
+        let mailboxesStream = mailboxInfosManager.mailboxesStream(for: userId) { mailboxes in
+            mailboxes
+                .filter { !excludedMailboxIds.contains($0.objectId) }
+                .webmailSorted()
+                .map(UIMailbox.init)
+        }
+        for await mailboxes in mailboxesStream {
+            self.mailboxes = mailboxes
+        }
+    }
+}
+
+extension View {
+    func observeMailboxes(
+        for userId: Int,
+        excludedMailboxIds: [String] = [],
+        into mailboxes: Binding<[UIMailbox]>
+    ) -> some View {
+        modifier(ObserveMailboxesModifier(mailboxes: mailboxes, userId: userId, excludedMailboxIds: excludedMailboxIds))
     }
 }
