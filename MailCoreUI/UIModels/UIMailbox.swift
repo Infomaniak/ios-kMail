@@ -18,6 +18,7 @@
 
 import AppIntents
 import Foundation
+import InfomaniakNotifications
 import MailCore
 
 public struct UIMailbox: Equatable, Hashable, Identifiable, Sendable {
@@ -26,13 +27,22 @@ public struct UIMailbox: Equatable, Hashable, Identifiable, Sendable {
     public let isLocked: Bool
     public let unseenMessages: Int
     public let hasRemoteUnseenMessages: Bool
+    public let notificationTopicName: Topic
 
-    public init(id: String, emailIdn: String, isLocked: Bool, unseenMessages: Int, hasRemoteUnseenMessages: Bool) {
+    public init(
+        id: String,
+        emailIdn: String,
+        isLocked: Bool,
+        unseenMessages: Int,
+        hasRemoteUnseenMessages: Bool,
+        notificationTopicName: Topic
+    ) {
         self.id = id
         self.emailIdn = emailIdn
         self.isLocked = isLocked
         self.unseenMessages = unseenMessages
         self.hasRemoteUnseenMessages = hasRemoteUnseenMessages
+        self.notificationTopicName = notificationTopicName
     }
 
     public func appEntityIdentifier() -> EntityIdentifier? {
@@ -51,7 +61,8 @@ public extension UIMailbox {
             emailIdn: mailbox.emailIdn,
             isLocked: mailbox.isLocked,
             unseenMessages: mailbox.unseenMessages,
-            hasRemoteUnseenMessages: mailbox.remoteUnseenMessages != 0
+            hasRemoteUnseenMessages: mailbox.remoteUnseenMessages != 0,
+            notificationTopicName: mailbox.notificationTopicName
         )
     }
 }
@@ -62,6 +73,7 @@ public extension UIMailbox {
         emailIdn: "test@example.com",
         isLocked: false,
         unseenMessages: 3,
-        hasRemoteUnseenMessages: false
+        hasRemoteUnseenMessages: false,
+        notificationTopicName: "mailbox-1"
     )
 }
