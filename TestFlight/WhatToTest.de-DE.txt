@@ -1,1 +1,3 @@
-- Fehlerbehebungen und Verbesserungen.
+- Sehen Sie geplante Abwesenheiten in Unterhaltungen und beim Verfassen von Nachrichten, inklusive Details und Abwesenheitsnotizen.
+- Eingebettete Bilder in Nachrichten werden zuverlässiger angezeigt.
+- Speichern Sie Anhänge mit einer verbesserten Exportfunktion.

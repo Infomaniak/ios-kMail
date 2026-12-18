@@ -1,1 +1,3 @@
-- Corrección de errores y mejoras.
+- Consulta las ausencias programadas en las conversaciones y al redactar mensajes, con sus detalles y respuestas automáticas.
+- Las imágenes integradas en los mensajes se muestran con mayor fiabilidad.
+- Guarda los archivos adjuntos con una exportación mejorada.

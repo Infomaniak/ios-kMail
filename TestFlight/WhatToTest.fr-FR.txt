@@ -1,1 +1,3 @@
-- Corrections de bugs et améliorations.
+- Consultez les absences programmées dans les conversations et lors de la rédaction, avec leurs détails et messages d’absence.
+- L’affichage des images intégrées aux messages est plus fiable.
+- Enregistrez les pièces jointes grâce à une exportation améliorée.
