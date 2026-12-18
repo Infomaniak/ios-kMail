@@ -35,6 +35,7 @@ struct SettingsNotificationsView: View {
 
     @EnvironmentObject private var mailboxManager: MailboxManager
 
+    @State private var mailboxes: [UIMailbox] = []
     @State private var notificationsEnabled = false
     @State private var subscribedTopics: [Topic]?
 
@@ -74,7 +75,7 @@ struct SettingsNotificationsView: View {
                     IKDivider()
                         .settingsCell()
 
-                    ForEachMailboxView(userId: currentUser.value.id) { mailbox in
+                    ForEachMailboxView(mailboxes: mailboxes) { mailbox in
                         Toggle(isOn: Binding(get: {
                             notificationsEnabled && subscribedTopics?.contains(mailbox.notificationTopicName) == true
                         }, set: { on in
@@ -102,6 +103,7 @@ struct SettingsNotificationsView: View {
         .background(MailResourcesAsset.backgroundColor.swiftUIColor)
         .navigationTitle(MailResourcesStrings.Localizable.settingsMailboxGeneralNotifications)
         .navigationBarTitleDisplayMode(.inline)
+        .observeMailboxes(for: currentUser.value.id, into: $mailboxes)
         .onChange(of: notificationsEnabled) { enabled in
             if !enabled {
                 subscribedTopics = []

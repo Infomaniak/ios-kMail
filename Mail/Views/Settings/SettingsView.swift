@@ -51,6 +51,7 @@ struct SettingsView: View {
     @AppStorage(UserDefaults.shared.key(.autoAdvance)) private var autoAdvance = DefaultPreferences.autoAdvance
 
     @State private var isShowingMyKSuiteDashboard = false
+    @State private var mailboxes: [UIMailbox] = []
     @State private var myKSuiteMailbox: Mailbox?
     @State private var myKSuite: MyKSuite?
 
@@ -96,9 +97,8 @@ struct SettingsView: View {
                 Group {
                     SettingsSectionTitleView(title: MailResourcesStrings.Localizable.settingsSectionEmailAddresses)
 
-                    ForEachMailboxView(userId: currentUser.value.id,
-                                       excludedMailboxIds: [myKSuiteMailbox?.mailboxId ?? 0]) { mailbox in
-                        if let mailboxManager = accountManager.getMailboxManager(for: mailbox) {
+                    ForEachMailboxView(mailboxes: mailboxes) { mailbox in
+                        if let mailboxManager = accountManager.getMailboxManager(for: mailbox.id) {
                             SettingsSubMenuCell(title: mailbox.emailIdn) {
                                 MailboxSettingsView(mailboxManager: mailboxManager)
                             }
@@ -285,6 +285,11 @@ struct SettingsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .backButtonDisplayMode(.minimal)
         .matomoView(view: [MatomoUtils.View.settingsView.displayName, "General"])
+        .observeMailboxes(
+            for: currentUser.value.id,
+            excludedMailboxIds: myKSuiteMailbox.map { [$0.objectId] } ?? [],
+            into: $mailboxes
+        )
         .task {
             await loadMyKSuite()
         }
