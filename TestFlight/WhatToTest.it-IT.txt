@@ -1,1 +1,3 @@
-- Correzioni di bug e miglioramenti.
+- Consulta le assenze programmate nelle conversazioni e mentre scrivi, con i relativi dettagli e messaggi di risposta automatica.
+- Le immagini incorporate nei messaggi vengono visualizzate in modo più affidabile.
+- Salva gli allegati con un’esperienza di esportazione migliorata.
