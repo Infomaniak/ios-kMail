@@ -85,13 +85,13 @@ public enum ReminderBannerState: Equatable {
         let formattedNames = formatNames(recipients)
 
         if reminderDate < .now {
-            if formattedNames.count > 1 {
+            if recipients.count > 1 {
                 return MailResourcesStrings.Localizable.reminderAfterHeaderTitlePlural(formattedNames, formattedDate)
             } else {
                 return MailResourcesStrings.Localizable.reminderAfterHeaderTitle(formattedNames, formattedDate)
             }
         } else {
-            if formattedNames.count > 1 {
+            if recipients.count > 1 {
                 return MailResourcesStrings.Localizable.reminderBeforeHeaderTitlePlural(formattedNames, formattedDate)
             } else {
                 return MailResourcesStrings.Localizable.reminderBeforeHeaderTitle(formattedNames, formattedDate)
