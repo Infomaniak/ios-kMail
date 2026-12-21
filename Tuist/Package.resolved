@@ -1,5 +1,5 @@
 {
-  "originHash" : "a8a3e50bd8a4f9406ba82616839ecf85046216484667c5b6a9723714e0ac1c9b",
+  "originHash" : "d56259229ae49a1cfec137dc36e7c3cc91c00b3068a45cea42e7a85649225647",
   "pins" : [
     {
       "identity" : "alamofire",
@@ -303,8 +303,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/Infomaniak/swift-rich-html-editor",
       "state" : {
-        "revision" : "908ff34aacc1483683375fd2c91b51968fbc79dc",
-        "version" : "3.4.0"
+        "branch" : "feat/advanced-link",
+        "revision" : "f1f19c18553f22fe6c3b8fa1f4ad50432dd476c2"
       }
     },
     {

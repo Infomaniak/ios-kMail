@@ -171,7 +171,6 @@ struct ComposeMessageBodyView: View {
             return
         }
 
-        contentView.pasteConfiguration = nil
         contentView.removeInteraction(dropInteraction)
     }
 
