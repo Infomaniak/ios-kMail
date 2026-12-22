@@ -80,12 +80,12 @@ public struct EasterEgg {
         matomoUtils.track(eventWithCategory: .easterEgg, name: "newYear\(year)")
     }
 
-    public static func determineEasterEgg(localPack: LocalPack?, isStaff: Bool) -> EasterEgg? {
-        for easterEgg in EasterEgg.allCases {
-            if easterEgg.shouldTrigger(localPack, isStaff) {
-                return easterEgg
-            }
-        }
-        return nil
+    /// The order of `easterEggs` defines their priority.
+    public static func determineEasterEgg(
+        in easterEggs: [EasterEgg] = allCases,
+        localPack: LocalPack?,
+        isStaff: Bool
+    ) -> EasterEgg? {
+        return easterEggs.first { $0.shouldTrigger(localPack, isStaff) }
     }
 }
