@@ -352,8 +352,12 @@ public final class Message: Object, Decodable, ObjectKeyIdentifiable {
     }
 
     public func canExecuteAction(featureAvailableProvider: FeatureAvailableProvider) -> Bool {
-        if featureAvailableProvider.isAvailable(.emojiReaction) || featureAvailableProvider.isAvailable(.reminder) {
+        if featureAvailableProvider.isAvailable(.emojiReaction) {
             return !isDraft && isDisplayable && !shouldHideReminder
+        }
+
+        if featureAvailableProvider.isAvailable(.reminder) {
+            return !isDraft && !shouldHideReminder
         }
 
         return !isDraft
