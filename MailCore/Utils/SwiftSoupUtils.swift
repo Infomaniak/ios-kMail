@@ -54,13 +54,33 @@ public struct SwiftSoupUtils {
         return try? document.text()
     }
 
+    /// Sanitizes the whole document for display.
+    ///
+    /// Mutates the source document by dropping foreign subtrees: callers must not reuse the
+    /// instance after this call.
     public func cleanCompleteDocument() async throws -> Document {
+        // The Cleaner removes a non-whitelisted tag but keeps visiting its children, hoisting
+        // allowed descendants back into the document. Drop foreign subtrees (SVG, MathML…) whole
+        // beforehand so none of their content can leak into the cleaned mail.
+        try removeForeignSubtrees(of: document)
+
         let cleanedDocument = try cleanDocument(headWhitelist: .headWhitelist)
 
         // We need to remove the tag <meta http-equiv="refresh" content="x">
         let metaRefreshTags = try await cleanedDocument.select("meta[http-equiv='refresh']")
         for metaRefreshTag in metaRefreshTags {
             try metaRefreshTag.parent()?.removeChild(metaRefreshTag)
+        }
+
+        // `<style>` content is serialized as raw text, so a literal closing marker inside it could
+        // close the element during serialization and inject markup past this sanitizer. Reject any
+        // style holding element children or such a marker, possibly split across several child nodes.
+        for styleElement in try await cleanedDocument.select("style") {
+            let hasElementChildren = !styleElement.children().isEmpty()
+            let hasEndMarker = try hasStyleEndMarker(styleElement)
+            if hasElementChildren || hasEndMarker {
+                try styleElement.parent()?.removeChild(styleElement)
+            }
         }
 
         try copyDocumentType(from: document, to: cleanedDocument)
@@ -115,6 +135,27 @@ public struct SwiftSoupUtils {
         let cleanedDocument = try Cleaner(headWhitelist: headWhitelist, bodyWhitelist: .extendedBodyWhitelist).clean(document)
         try unwrapDoubleBody(of: cleanedDocument)
         return cleanedDocument
+    }
+
+    // SVG and MathML are the two foreign roots the HTML parser can produce.
+    private func removeForeignSubtrees(of document: Document) throws {
+        for foreignElement in try document.select("svg, math") {
+            try foreignElement.parent()?.removeChild(foreignElement)
+        }
+    }
+
+    private func hasStyleEndMarker(_ styleElement: Element) throws -> Bool {
+        let childNodes = styleElement.getChildNodes()
+        guard !childNodes.isEmpty else { return false }
+
+        let rawContent: String
+        if childNodes.count == 1, let dataNode = childNodes[0] as? DataNode {
+            rawContent = dataNode.getWholeData()
+        } else {
+            // A marker can span several nodes once serialized.
+            rawContent = try styleElement.html()
+        }
+        return rawContent.range(of: "</style", options: .caseInsensitive) != nil
     }
 
     // When we call the method clean from SwiftSoup, it might wrap the
