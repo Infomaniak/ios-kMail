@@ -47,7 +47,7 @@ struct ThreadCellDataHolder {
     /// Subject of the first message
     let subject: String
 
-    /// Last message of the thread, except for the Sent folder where we use the last message of the folder
+    /// Last non-hidden message, preferring messages from the current folder in sent views.
     let preview: String
 
     let isInWrittenByMeFolder: Bool
@@ -60,13 +60,18 @@ struct ThreadCellDataHolder {
 
         isInWrittenByMeFolder = FolderRole.writtenByMeFolders.contains { $0 == thread.folder?.role }
 
-        let previewMessage: Message?
         if isInWrittenByMeFolder {
             recipientToDisplay = lastMessageNotFromSent?.to.first
-            previewMessage = thread.lastMessageFromFolder ?? thread.messages.last
         } else {
             recipientToDisplay = lastMessageNotFromSent?.from.first
-            previewMessage = thread.messages.last
+        }
+
+        let visibleMessages = thread.messages.filter { !$0.shouldHideReminder }
+        let previewMessage: Message?
+        if isInWrittenByMeFolder && !thread.fromSearch {
+            previewMessage = visibleMessages.last { $0.folderId == thread.folderId } ?? visibleMessages.last
+        } else {
+            previewMessage = visibleMessages.last
         }
 
         if let previewMessage {

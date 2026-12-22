@@ -79,11 +79,8 @@ public class Thread: Object, Decodable, Identifiable {
     }
 
     public func displayMessages(isEmojiReactionAvailable: Bool, isReminderAvailable: Bool) -> List<Message> {
-        if isEmojiReactionAvailable || isReminderAvailable {
-            return messagesToDisplay
-        } else {
-            return messages
-        }
+        let source = (isEmojiReactionAvailable || isReminderAvailable) ? messagesToDisplay : messages
+        return source.filter { !$0.shouldHideReminder }.toRealmList()
     }
 
     public var lastAction: ThreadLastAction? {
@@ -407,10 +404,10 @@ public extension Thread {
                     targetMessageIds: targetMessageIds,
                     threadMessageIds: threadMessageIds
                 )
-            let hideReminder = message.shouldHideReminder && (isTargetMessageInThread(
+            let hideReminder = message.shouldHideReminder && isTargetMessageInThread(
                 targetMessageIds: targetMessageIds,
                 threadMessageIds: threadMessageIds
-            ) || message.isScheduledDraft == true)
+            )
 
             if hideEmojiReaction {
                 let hasAppliedReaction = applyReactionIfPossible(

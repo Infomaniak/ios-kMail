@@ -259,6 +259,8 @@ public final class Message: Object, Decodable, ObjectKeyIdentifiable {
     @Persisted public var isReminder: Bool
     @Persisted public var displayReminder: Bool
 
+    private var decodedReminderFlags: (isReminder: Bool?, displayReminder: Bool?)?
+
     public var shortUid: Int? {
         return Int(Constants.shortUid(from: uid))
     }
@@ -379,6 +381,12 @@ public final class Message: Object, Decodable, ObjectKeyIdentifiable {
 
     public var shouldHideReminder: Bool {
         return isReminder && !displayReminder
+    }
+
+    func keepMissingReminderFlags(from cachedMessage: Message) {
+        guard let decodedReminderFlags else { return }
+        isReminder = decodedReminderFlags.isReminder ?? cachedMessage.isReminder
+        displayReminder = decodedReminderFlags.displayReminder ?? cachedMessage.displayReminder
     }
 
     public func fromMe(currentMailboxEmail: String) -> Bool {
@@ -584,8 +592,13 @@ public final class Message: Object, Decodable, ObjectKeyIdentifiable {
         }
         reminder = try values.decodeIfPresent(Reminder.self, forKey: .reminder)
         reminderAction = try values.decodeIfPresent(String.self, forKey: .reminderAction)
-        displayReminder = try values.decodeIfPresent(Bool.self, forKey: .displayReminder) ?? false
-        isReminder = try values.decodeIfPresent(Bool.self, forKey: .isReminder) ?? false
+        let reminderFlags = try (
+            isReminder: values.decodeIfPresent(Bool.self, forKey: .isReminder),
+            displayReminder: values.decodeIfPresent(Bool.self, forKey: .displayReminder)
+        )
+        decodedReminderFlags = reminderFlags
+        isReminder = reminderFlags.isReminder ?? false
+        displayReminder = reminderFlags.displayReminder ?? false
     }
 
     public convenience init(

@@ -224,6 +224,7 @@ public final class MailboxManager: ObservableObject, MailboxManageable {
         guard let savedMessage = realm.object(ofType: Message.self, forPrimaryKey: message.uid) else {
             return
         }
+        message.keepMissingReminderFlags(from: savedMessage)
         message.inTrash = savedMessage.inTrash
         if keepProperties.contains(.fullyDownloaded) {
             message.fullyDownloaded = savedMessage.fullyDownloaded
