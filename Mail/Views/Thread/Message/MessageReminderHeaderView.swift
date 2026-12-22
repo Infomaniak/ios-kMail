@@ -128,7 +128,11 @@ struct MessageReminderHeaderView: View {
         let delta = newReminderOption.inMinutes
         Task {
             do {
-                try await mailboxManager.updateReminder(message: message, reminderDelta: delta)
+                if case .pastEditable = reminderState {
+                    try await mailboxManager.addReminder(message: message, reminderDelta: delta)
+                } else {
+                    try await mailboxManager.updateReminder(message: message, reminderDelta: delta)
+                }
                 snackbarPresenter.show(message: MailResourcesStrings.Localizable.snackbarModifyReminderSuccess)
             } catch {
                 snackbarPresenter.show(message: MailResourcesStrings.Localizable.snackbarModifyReminderFailure)
