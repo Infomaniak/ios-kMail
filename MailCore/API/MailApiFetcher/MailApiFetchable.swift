@@ -230,5 +230,5 @@ public protocol MailApiReminderFetchable {
 
     func deleteDraftReminder(reminderResource: String) async throws
 
-    func markAsDoneReminder(mailboxUuid: String, folderId: String, messageId: Int, reminderId: String) async throws -> ReminderMarkAsDoneResponse
+    func markAsDoneReminder(mailboxUuid: String, folderId: String, messageId: Int, reminderId: String) async throws -> Bool
 }

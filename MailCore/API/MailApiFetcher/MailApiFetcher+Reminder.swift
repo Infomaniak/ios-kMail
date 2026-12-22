@@ -65,8 +65,8 @@ public extension MailApiFetcher {
     }
 
     func markAsDoneReminder(mailboxUuid: String, folderId: String, messageId: Int,
-                            reminderId: String) async throws -> ReminderMarkAsDoneResponse {
-        let response: ReminderMarkAsDoneResponse = try await perform(request: authenticatedRequest(
+                            reminderId: String) async throws -> Bool {
+        let response: Bool = try await perform(request: authenticatedRequest(
             .markAsDone(mailboxUuid: mailboxUuid, folderId: folderId, messageId: messageId.toString(), reminderId: reminderId),
             method: .put
         ))

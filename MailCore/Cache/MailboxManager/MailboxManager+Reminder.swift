@@ -101,7 +101,7 @@ public extension MailboxManager {
             reminderId: reminderId
         )
 
-        guard response.data else {
+        guard response else {
             throw MailError.unknownError
         }
         try? writeTransaction { writableRealm in
