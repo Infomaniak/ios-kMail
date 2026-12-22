@@ -56,6 +56,20 @@ import Testing
         #expect(bodyText(cleaned) == "ok")
     }
 
+    @Test("Many sibling foreign roots mixed with legitimate content are removed in one batch")
+    func removesManyForeignRootsInBatch() async throws {
+        var html = ""
+        for index in 0 ..< 50 {
+            html.append("<p>legit \(index)</p><svg><p>leak \(index)</p></svg><math><mtext>mathleak \(index)</mtext></math>")
+        }
+        let cleaned = try await SwiftSoupUtils(fromHTML: html).cleanCompleteDocument()
+
+        #expect(try elementCount(cleaned, "svg, math") == 0)
+        #expect(try elementCount(cleaned, "p") == 50)
+        let text = bodyText(cleaned)
+        #expect(!text.contains("leak"))
+    }
+
     // MARK: - Style guard
 
     @Test("Style with element children is removed")
@@ -88,6 +102,16 @@ import Testing
 
         #expect(try elementCount(cleaned, "style") == 0)
         #expect(bodyText(cleaned) == "keep")
+    }
+
+    @Test("Many sibling rejected styles interspersed with legitimate styles are removed in one batch")
+    func removesManyRejectedStylesInBatch() async throws {
+        let cleaned = try await SwiftSoupUtils(document: manyRejectedStylesDocument()).cleanCompleteDocument()
+        let remainingStyles = try styleHtmls(cleaned)
+
+        #expect(remainingStyles.count == 50)
+        #expect(remainingStyles.allSatisfy { $0.contains("keep") && !$0.contains("teal") && !$0.contains("Not CSS") })
+        #expect(try elementCount(cleaned, "b") == 0)
     }
 
     @Test("Entity-encoded closing marker cannot inject markup and its style is kept")
@@ -183,6 +207,19 @@ import Testing
         let style = try document.body()!.appendElement("style")
         try style.appendChild(TextNode(Array("<! bogus > css".utf8), Array("".utf8)))
         try style.appendText("/* </style */ p { color: teal; }")
+        return document
+    }
+
+    private func manyRejectedStylesDocument() throws -> Document {
+        let document = try SwiftSoup.parse("<p>Message</p>")
+        for index in 0 ..< 50 {
+            let legitimate = try document.body()!.appendElement("style")
+            try legitimate.appendText("/* keep \(index) */ p { color: blue; }")
+            let marked = try document.body()!.appendElement("style")
+            try marked.appendChild(DataNode(Array("/* </style */ p { color: teal; }".utf8), Array("".utf8)))
+            let childed = try document.body()!.appendElement("style")
+            try childed.appendElement("b").text("Not CSS")
+        }
         return document
     }
 }

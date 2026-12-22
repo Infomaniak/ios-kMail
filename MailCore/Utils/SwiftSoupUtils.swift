@@ -75,13 +75,17 @@ public struct SwiftSoupUtils {
         // `<style>` content is serialized as raw text, so a literal closing marker inside it could
         // close the element during serialization and inject markup past this sanitizer. Reject any
         // style holding element children or such a marker, possibly split across several child nodes.
+        // Rejected styles are collected and removed in one batched pass: per-element removeChild()
+        // would shift and reindex the remaining siblings each time.
+        var rejectedStyles = Elements()
         for styleElement in try await cleanedDocument.select("style") {
             let hasElementChildren = !styleElement.children().isEmpty()
             let hasEndMarker = try hasStyleEndMarker(styleElement)
             if hasElementChildren || hasEndMarker {
-                try styleElement.parent()?.removeChild(styleElement)
+                rejectedStyles.add(styleElement)
             }
         }
+        try rejectedStyles.remove()
 
         try copyDocumentType(from: document, to: cleanedDocument)
 
@@ -139,9 +143,9 @@ public struct SwiftSoupUtils {
 
     // SVG and MathML are the two foreign roots the HTML parser can produce.
     private func removeForeignSubtrees(of document: Document) throws {
-        for foreignElement in try document.select("svg, math") {
-            try foreignElement.parent()?.removeChild(foreignElement)
-        }
+        // Batched removal: per-element removeChild() would shift and reindex the
+        // remaining siblings on every removal, making this pass quadratic.
+        try document.select("svg, math").remove()
     }
 
     private func hasStyleEndMarker(_ styleElement: Element) throws -> Bool {
