@@ -347,6 +347,10 @@ public extension MailboxManager {
                 message.acknowledge = AcknowledgeStatus.acknowledged.rawValue
             }
 
+            if flags.hasReminder == false {
+                message.reminder = nil
+            }
+
             if message.snoozeState == .unsnoozed && message.seen {
                 message.snoozeState = nil
                 message.snoozeUuid = nil
