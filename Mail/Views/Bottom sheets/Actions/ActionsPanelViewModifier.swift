@@ -209,7 +209,7 @@ struct ActionsPanelViewModifier: ViewModifier {
     }
 
     private func addReminder(message: Message?, option: ReminderOption) {
-        guard let message = message else { return }
+        guard let message else { return }
         Task {
             await actionsManager.addReminder(message: message, delta: option.inMinutes)
             messageToRemind = nil
