@@ -189,8 +189,7 @@ struct ThreadCell: View {
                         style: dataHolder.isInWrittenByMeFolder ? .to : .from
                     ),
                     messageCount: thread.displayMessages(
-                        isEmojiReactionAvailable: isEmojiReactionAvailable,
-                        isReminderAvailable: isReminderAvailable
+                        isEmojiReactionAvailable: isEmojiReactionAvailable
                     ).count,
                     prominentMessageCount: thread.hasUnseenMessages,
                     displayDate: thread.displayDate,

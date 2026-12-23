@@ -69,8 +69,7 @@ struct ThreadView: View {
 
                 MessageListView(
                     messages: thread.displayMessages(
-                        isEmojiReactionAvailable: isEmojiReactionAvailable,
-                        isReminderAvailable: isReminderAvailable
+                        isEmojiReactionAvailable: isEmojiReactionAvailable
                     ).toArray(),
                     mailboxManager: mailboxManager
                 )

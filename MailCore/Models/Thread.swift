@@ -78,7 +78,7 @@ public class Thread: Object, Decodable, Identifiable {
         return uid
     }
 
-    public func displayMessages(isEmojiReactionAvailable: Bool, isReminderAvailable: Bool) -> List<Message> {
+    public func displayMessages(isEmojiReactionAvailable: Bool) -> List<Message> {
         let source = isEmojiReactionAvailable ? messagesToDisplay : messages
         let threadMessageIds = Set(messages.compactMap(\.messageId))
 
