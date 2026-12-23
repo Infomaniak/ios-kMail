@@ -78,12 +78,18 @@ public class Thread: Object, Decodable, Identifiable {
         return uid
     }
 
-    public func displayMessages(isEmojiReactionAvailable: Bool) -> List<Message> {
-        if isEmojiReactionAvailable {
-            return messagesToDisplay
-        } else {
-            return messages
-        }
+    public func displayMessages(isEmojiReactionAvailable: Bool, isReminderAvailable: Bool) -> List<Message> {
+        let source = isEmojiReactionAvailable ? messagesToDisplay : messages
+        guard isReminderAvailable else { return source }
+
+        let threadMessageIds = Set(messages.compactMap(\.messageId))
+
+        return source.filter { message in
+            !message.shouldHideReminder || !self.isTargetMessageInThread(
+                targetMessageIds: message.inReplyTo ?? "",
+                threadMessageIds: threadMessageIds
+            )
+        }.toRealmList()
     }
 
     public var lastAction: ThreadLastAction? {
@@ -159,7 +165,7 @@ public class Thread: Object, Decodable, Identifiable {
     }
 
     public var hasReminder: Bool {
-        return messages.last?.reminder != nil
+        return messages.contains { $0.hasReminder }
     }
 
     public func updateUnseenMessages() {
@@ -173,7 +179,8 @@ public class Thread: Object, Decodable, Identifiable {
     public func makeFromSearch(using transactionable: Transactionable) {
         fromSearch = true
         guard messages.count == 1,
-              let message = messages.first else {
+              let message = messages.first
+        else {
             return
         }
 
@@ -195,7 +202,7 @@ public class Thread: Object, Decodable, Identifiable {
         let folderRole = folder.role
 
         // If the Message is deleted, but we are not in the Trash: ignore it, just leave.
-        if folderRole != .trash && newMessage.inTrash {
+        if folderRole != .trash, newMessage.inTrash {
             return
         }
 
@@ -400,7 +407,14 @@ public extension Thread {
             if message.isScheduledDraft == true {
                 numberOfScheduledDraft += 1
             }
-            if UserDefaults.shared.threadMode == .conversation && message.isReaction {
+            let targetMessageIds = message.inReplyTo ?? ""
+            let threadMessageIds = Set(messagesById.keys)
+            let hideEmojiReaction = UserDefaults.shared.threadMode == .conversation && message
+                .isReaction && isTargetMessageInThread(
+                    targetMessageIds: targetMessageIds,
+                    threadMessageIds: threadMessageIds
+                )
+            if hideEmojiReaction {
                 let hasAppliedReaction = applyReactionIfPossible(
                     from: message,
                     messagesById: messagesById,
@@ -500,6 +514,10 @@ public extension Thread {
         }
 
         return messageById
+    }
+
+    private func isTargetMessageInThread(targetMessageIds: String, threadMessageIds: Set<String>) -> Bool {
+        return targetMessageIds.parseMessageIds().contains { threadMessageIds.contains($0) }
     }
 }
 

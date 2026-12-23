@@ -256,6 +256,10 @@ public final class Message: Object, Decodable, ObjectKeyIdentifiable {
     @Persisted public var mentions: List<String>
     @Persisted public var reminder: Reminder?
     @Persisted public var reminderAction: String?
+    @Persisted public var isReminder: Bool
+    @Persisted public var displayReminder: Bool
+
+    private var decodedReminderFlags: (isReminder: Bool?, displayReminder: Bool?)?
 
     public var shortUid: Int? {
         return Int(Constants.shortUid(from: uid))
@@ -349,7 +353,11 @@ public final class Message: Object, Decodable, ObjectKeyIdentifiable {
 
     public func canExecuteAction(featureAvailableProvider: FeatureAvailableProvider) -> Bool {
         if featureAvailableProvider.isAvailable(.emojiReaction) {
-            return !isDraft && isDisplayable
+            return !isDraft && isDisplayable && !shouldHideReminder
+        }
+
+        if featureAvailableProvider.isAvailable(.reminder) {
+            return !isDraft && !shouldHideReminder
         }
 
         return !isDraft
@@ -373,6 +381,16 @@ public final class Message: Object, Decodable, ObjectKeyIdentifiable {
 
     public var hasPendingAcknowledgement: Bool {
         return acknowledgeStatus == .pending
+    }
+
+    public var shouldHideReminder: Bool {
+        return isReminder && !displayReminder
+    }
+
+    func keepMissingReminderFlags(from cachedMessage: Message) {
+        guard let decodedReminderFlags else { return }
+        isReminder = decodedReminderFlags.isReminder ?? cachedMessage.isReminder
+        displayReminder = decodedReminderFlags.displayReminder ?? cachedMessage.displayReminder
     }
 
     public func fromMe(currentMailboxEmail: String) -> Bool {
@@ -487,6 +505,8 @@ public final class Message: Object, Decodable, ObjectKeyIdentifiable {
         case mentions
         case reminder
         case reminderAction
+        case displayReminder
+        case isReminder
     }
 
     override init() {
@@ -576,6 +596,13 @@ public final class Message: Object, Decodable, ObjectKeyIdentifiable {
         }
         reminder = try values.decodeIfPresent(Reminder.self, forKey: .reminder)
         reminderAction = try values.decodeIfPresent(String.self, forKey: .reminderAction)
+        let reminderFlags = try (
+            isReminder: values.decodeIfPresent(Bool.self, forKey: .isReminder),
+            displayReminder: values.decodeIfPresent(Bool.self, forKey: .displayReminder)
+        )
+        decodedReminderFlags = reminderFlags
+        isReminder = reminderFlags.isReminder ?? false
+        displayReminder = reminderFlags.displayReminder ?? false
     }
 
     public convenience init(
@@ -618,7 +645,9 @@ public final class Message: Object, Decodable, ObjectKeyIdentifiable {
         emojiReactionNotAllowedReason: EmojiReactionNotAllowedReason? = nil,
         acknowledge: String? = nil,
         mentions: [String] = [],
-        reminder: Reminder? = nil
+        reminder: Reminder? = nil,
+        displayReminder: Bool = false,
+        isReminder: Bool = false
     ) {
         self.init()
 
@@ -663,6 +692,8 @@ public final class Message: Object, Decodable, ObjectKeyIdentifiable {
         self.acknowledge = acknowledge
         self.mentions = mentions.toRealmList()
         self.reminder = reminder
+        self.displayReminder = displayReminder
+        self.isReminder = isReminder
     }
 
     public func toThread() -> Thread {

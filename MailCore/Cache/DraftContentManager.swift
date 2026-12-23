@@ -329,6 +329,15 @@ public extension DraftContentManager {
                 liveIncompleteDraft.body = completeBody
             }
 
+            if messageReply?.replyMode == .followUp {
+                let followUpText = MailResourcesStrings.Localizable.reminderFollowUpPlaceholderText
+                    .replacingOccurrences(of: "&", with: "&amp")
+                    .replacingOccurrences(of: "<", with: "&lt")
+                    .replacingOccurrences(of: ">", with: "&gt")
+                    .withNewLineIntoHTML
+                liveIncompleteDraft.body = "<div class=\"\(Constants.followUpPlaceholderHTMLClass)\">\(followUpText)</div>\(liveIncompleteDraft.body)"
+            }
+
             for attachment in attachments {
                 liveIncompleteDraft.attachments.append(attachment)
             }
@@ -355,14 +364,8 @@ extension DraftContentManager {
         switch replyingMode {
         case .reply, .replyAll:
             content = try await formatReply(message: message)
-        case .forward:
+        case .forward, .followUp:
             content = try await formatForward(message: message)
-        case .followUp:
-            content = try await formatForward(message: message)
-            placeholderText = MailResourcesStrings.Localizable.reminderFollowUpPlaceholderText.replacingOccurrences(
-                of: "\n",
-                with: "<br>"
-            )
         }
 
         return "\(placeholderText)\(Constants.editorFirstLines)\(content)"

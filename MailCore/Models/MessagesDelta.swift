@@ -70,6 +70,7 @@ public struct MessageFlags: DeltaFlags {
     public let scheduled: Bool
     public let seen: Bool
     public let acknowledged: Bool
+    public let hasReminder: Bool?
 
     private enum CodingKeys: String, CodingKey {
         case shortUid = "uid"
@@ -79,6 +80,7 @@ public struct MessageFlags: DeltaFlags {
         case scheduled
         case seen
         case acknowledged
+        case hasReminder
     }
 }
 

@@ -47,12 +47,12 @@ struct ThreadCellDataHolder {
     /// Subject of the first message
     let subject: String
 
-    /// Last message of the thread, except for the Sent folder where we use the last message of the folder
+    /// Last non-hidden message, preferring messages from the current folder in sent views.
     let preview: String
 
     let isInWrittenByMeFolder: Bool
 
-    init(thread: Thread) {
+    init(thread: Thread, isReminderAvailable: Bool) {
         // swiftlint:disable:next last_where
         let lastMessageNotFromSent = thread.messages.filter(Self.lastMessageNotFromSentPredicate).last ?? thread.messages.last
 
@@ -60,13 +60,21 @@ struct ThreadCellDataHolder {
 
         isInWrittenByMeFolder = FolderRole.writtenByMeFolders.contains { $0 == thread.folder?.role }
 
-        let previewMessage: Message?
         if isInWrittenByMeFolder {
             recipientToDisplay = lastMessageNotFromSent?.to.first
-            previewMessage = thread.lastMessageFromFolder ?? thread.messages.last
         } else {
             recipientToDisplay = lastMessageNotFromSent?.from.first
-            previewMessage = thread.messages.last
+        }
+
+        let visibleMessages = thread.displayMessages(
+            isEmojiReactionAvailable: false,
+            isReminderAvailable: isReminderAvailable
+        )
+        let previewMessage: Message?
+        if isInWrittenByMeFolder, !thread.fromSearch {
+            previewMessage = visibleMessages.last { $0.folderId == thread.folderId } ?? visibleMessages.last
+        } else {
+            previewMessage = visibleMessages.last
         }
 
         if let previewMessage {
@@ -109,8 +117,6 @@ struct ThreadCell: View {
 
     let thread: Thread
 
-    let dataHolder: ThreadCellDataHolder
-
     let accentColor: AccentColor
     let density: ThreadDensity
     let isMultipleSelectionEnabled: Bool
@@ -132,6 +138,10 @@ struct ThreadCell: View {
         mailboxManager.featureAvailableProvider.isAvailable(.emojiReaction)
     }
 
+    private var isReminderAvailable: Bool {
+        mailboxManager.featureAvailableProvider.isAvailable(.reminder)
+    }
+
     init(
         thread: Thread,
         density: ThreadDensity,
@@ -141,8 +151,6 @@ struct ThreadCell: View {
         avatarTapped: (() -> Void)? = nil
     ) {
         self.thread = thread
-
-        dataHolder = ThreadCellDataHolder(thread: thread)
 
         self.density = density
         self.accentColor = accentColor
@@ -154,6 +162,8 @@ struct ThreadCell: View {
     // MARK: - Views
 
     var body: some View {
+        let dataHolder = ThreadCellDataHolder(thread: thread, isReminderAvailable: isReminderAvailable)
+
         HStack(spacing: IKPadding.mini) {
             UnreadIndicatorView(hidden: !thread.hasUnseenMessages)
                 .accessibilityLabel(additionalAccessibilityLabel)
@@ -179,7 +189,10 @@ struct ThreadCell: View {
                         contextMailboxManager: mailboxManager,
                         style: dataHolder.isInWrittenByMeFolder ? .to : .from
                     ),
-                    messageCount: thread.displayMessages(isEmojiReactionAvailable: isEmojiReactionAvailable).count,
+                    messageCount: thread.displayMessages(
+                        isEmojiReactionAvailable: isEmojiReactionAvailable,
+                        isReminderAvailable: isReminderAvailable
+                    ).count,
                     prominentMessageCount: thread.hasUnseenMessages,
                     displayDate: thread.displayDate,
                     showDraftPrefix: thread.hasDrafts

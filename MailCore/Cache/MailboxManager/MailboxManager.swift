@@ -89,7 +89,7 @@ public final class MailboxManager: ObservableObject, MailboxManageable {
         let realmName = "\(mailbox.userId)-\(mailbox.mailboxId).realm"
         realmConfiguration = Realm.Configuration(
             fileURL: MailboxManager.constants.rootDocumentsURL.appendingPathComponent(realmName),
-            schemaVersion: 54,
+            schemaVersion: 55,
             migrationBlock: { migration, oldSchemaVersion in
                 // No migration needed from 0 to 16
                 if oldSchemaVersion < 17 {
@@ -224,6 +224,7 @@ public final class MailboxManager: ObservableObject, MailboxManageable {
         guard let savedMessage = realm.object(ofType: Message.self, forPrimaryKey: message.uid) else {
             return
         }
+        message.keepMissingReminderFlags(from: savedMessage)
         message.inTrash = savedMessage.inTrash
         if keepProperties.contains(.fullyDownloaded) {
             message.fullyDownloaded = savedMessage.fullyDownloaded
