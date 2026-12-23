@@ -27,10 +27,12 @@ import SwiftUI
 
 extension View {
     func actionsContextMenu(originFolder: Folder,
-                            multipleSelectionViewModel: MultipleSelectionViewModel) -> some View {
+                            multipleSelectionViewModel: MultipleSelectionViewModel,
+                            threadForUID: @escaping (String) -> Thread?) -> some View {
         modifier(ThreadListCellContextMenu(
             originFolder: originFolder,
-            multipleSelectionViewModel: multipleSelectionViewModel
+            multipleSelectionViewModel: multipleSelectionViewModel,
+            threadForUID: threadForUID
         ))
     }
 }
@@ -53,6 +55,7 @@ struct ThreadListCellContextMenu: ViewModifier {
 
     let originFolder: Folder?
     let multipleSelectionViewModel: MultipleSelectionViewModel
+    let threadForUID: (String) -> Thread?
 
     private static let sendEmailActions: Set<Action> = [.reply, .replyAll, .forward]
 
@@ -97,8 +100,8 @@ struct ThreadListCellContextMenu: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .contextMenu(forSelectionType: Thread.self) { selectedThreads in
-                if let myThread = selectedThreads.first {
+            .contextMenu(forSelectionType: String.self) { selectedUIDs in
+                if let myThreadUID = selectedUIDs.first, let myThread = threadForUID(myThreadUID) {
                     let quickActions = actionsProvider.actionsFor(
                         origin: quickActionOrigin,
                         messages: myThread.messages.toArray()
