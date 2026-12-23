@@ -496,8 +496,7 @@ extension DraftContentManager {
         // If draft already has an identity, return corresponding signature
         if let storedDraft = mailboxManager.fetchObject(ofType: Draft.self, forPrimaryKey: draftPrimaryKey),
            // incompleteDraft.localUUID),
-           let identityId = storedDraft.identityId
-        {
+           let identityId = storedDraft.identityId {
             return getSignature(for: identityId, userSignatures: storedSignatures) ?? defaultSignature
         }
 
@@ -538,8 +537,7 @@ extension DraftContentManager {
     }
 
     private func findSignatureInRecipients(recipients: List<Recipient>,
-                                           signaturesGroupedByEmail: [String: [Signature]]) -> Signature?
-    {
+                                           signaturesGroupedByEmail: [String: [Signature]]) -> Signature? {
         let matchingEmailRecipients = recipients.filter { signaturesGroupedByEmail[$0.email] != nil }.toArray()
         guard !matchingEmailRecipients.isEmpty else { return nil }
 

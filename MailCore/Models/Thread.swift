@@ -78,8 +78,10 @@ public class Thread: Object, Decodable, Identifiable {
         return uid
     }
 
-    public func displayMessages(isEmojiReactionAvailable: Bool) -> List<Message> {
+    public func displayMessages(isEmojiReactionAvailable: Bool, isReminderAvailable: Bool) -> List<Message> {
         let source = isEmojiReactionAvailable ? messagesToDisplay : messages
+        guard isReminderAvailable else { return source }
+
         let threadMessageIds = Set(messages.compactMap(\.messageId))
 
         return source.filter { message in
@@ -177,7 +179,8 @@ public class Thread: Object, Decodable, Identifiable {
     public func makeFromSearch(using transactionable: Transactionable) {
         fromSearch = true
         guard messages.count == 1,
-              let message = messages.first else {
+              let message = messages.first
+        else {
             return
         }
 
@@ -199,7 +202,7 @@ public class Thread: Object, Decodable, Identifiable {
         let folderRole = folder.role
 
         // If the Message is deleted, but we are not in the Trash: ignore it, just leave.
-        if folderRole != .trash && newMessage.inTrash {
+        if folderRole != .trash, newMessage.inTrash {
             return
         }
 
@@ -411,11 +414,6 @@ public extension Thread {
                     targetMessageIds: targetMessageIds,
                     threadMessageIds: threadMessageIds
                 )
-            let hideReminder = message.shouldHideReminder && isTargetMessageInThread(
-                targetMessageIds: targetMessageIds,
-                threadMessageIds: threadMessageIds
-            )
-
             if hideEmojiReaction {
                 let hasAppliedReaction = applyReactionIfPossible(
                     from: message,
@@ -424,7 +422,7 @@ public extension Thread {
                 )
 
                 message.isDisplayable = !(hasAppliedReaction || message.isDraft)
-            } else if !hideReminder {
+            } else {
                 messagesToDisplay.append(message)
             }
 

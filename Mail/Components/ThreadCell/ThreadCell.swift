@@ -52,7 +52,7 @@ struct ThreadCellDataHolder {
 
     let isInWrittenByMeFolder: Bool
 
-    init(thread: Thread) {
+    init(thread: Thread, isReminderAvailable: Bool) {
         // swiftlint:disable:next last_where
         let lastMessageNotFromSent = thread.messages.filter(Self.lastMessageNotFromSentPredicate).last ?? thread.messages.last
 
@@ -66,9 +66,12 @@ struct ThreadCellDataHolder {
             recipientToDisplay = lastMessageNotFromSent?.from.first
         }
 
-        let visibleMessages = thread.messages.filter { !$0.shouldHideReminder }
+        let visibleMessages = thread.displayMessages(
+            isEmojiReactionAvailable: false,
+            isReminderAvailable: isReminderAvailable
+        )
         let previewMessage: Message?
-        if isInWrittenByMeFolder && !thread.fromSearch {
+        if isInWrittenByMeFolder, !thread.fromSearch {
             previewMessage = visibleMessages.last { $0.folderId == thread.folderId } ?? visibleMessages.last
         } else {
             previewMessage = visibleMessages.last
@@ -114,8 +117,6 @@ struct ThreadCell: View {
 
     let thread: Thread
 
-    let dataHolder: ThreadCellDataHolder
-
     let accentColor: AccentColor
     let density: ThreadDensity
     let isMultipleSelectionEnabled: Bool
@@ -151,8 +152,6 @@ struct ThreadCell: View {
     ) {
         self.thread = thread
 
-        dataHolder = ThreadCellDataHolder(thread: thread)
-
         self.density = density
         self.accentColor = accentColor
         self.isMultipleSelectionEnabled = isMultipleSelectionEnabled
@@ -163,6 +162,8 @@ struct ThreadCell: View {
     // MARK: - Views
 
     var body: some View {
+        let dataHolder = ThreadCellDataHolder(thread: thread, isReminderAvailable: isReminderAvailable)
+
         HStack(spacing: IKPadding.mini) {
             UnreadIndicatorView(hidden: !thread.hasUnseenMessages)
                 .accessibilityLabel(additionalAccessibilityLabel)
@@ -189,7 +190,8 @@ struct ThreadCell: View {
                         style: dataHolder.isInWrittenByMeFolder ? .to : .from
                     ),
                     messageCount: thread.displayMessages(
-                        isEmojiReactionAvailable: isEmojiReactionAvailable
+                        isEmojiReactionAvailable: isEmojiReactionAvailable,
+                        isReminderAvailable: isReminderAvailable
                     ).count,
                     prominentMessageCount: thread.hasUnseenMessages,
                     displayDate: thread.displayDate,
