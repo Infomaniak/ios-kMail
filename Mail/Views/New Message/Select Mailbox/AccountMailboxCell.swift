@@ -22,9 +22,9 @@ import MailResources
 import SwiftUI
 
 struct AccountMailboxCell: View {
-    let mailbox: Mailbox
+    let mailbox: UIMailbox
     var selectedMailbox: Mailbox?
-    let selectMailbox: (Mailbox) -> Void
+    let selectMailbox: (UIMailbox) -> Void
 
     var body: some View {
         Button {
@@ -35,7 +35,7 @@ struct AccountMailboxCell: View {
             Label {
                 Text(mailbox.emailIdn)
             } icon: {
-                if selectedMailbox?.mailboxId == mailbox.mailboxId {
+                if selectedMailbox?.objectId == mailbox.id {
                     MailResourcesAsset.check.swiftUIImage
                 }
             }
@@ -45,5 +45,5 @@ struct AccountMailboxCell: View {
 }
 
 #Preview {
-    AccountMailboxCell(mailbox: PreviewHelper.sampleMailbox) { _ in }
+    AccountMailboxCell(mailbox: .preview) { _ in }
 }
