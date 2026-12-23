@@ -738,7 +738,7 @@
 "deleteFolderDialogTitle" = "Map verwijderen";
 
 /* loco:6a3e28614ee0b919b8084352 */
-"descriptionReminderRecipientsAndMe" = "Alleen binnen de organisatie";
+"descriptionReminderRecipientsAndMe" = "Alleen gebruikers van Infomaniak Mail kunnen de herinnering zien";
 
 /* loco:672e3534c133d192fb0acc92 */
 "disabledFeatureFlagDescription" = "U kunt binnenkort de limieten van uw ik.me e-mailadres ontgrendelen\n(opslaglimiet, aangepast schema, verzenden en meer…)";

@@ -738,7 +738,7 @@
 "deleteFolderDialogTitle" = "Ta bort mapp";
 
 /* loco:6a3e28614ee0b919b8084352 */
-"descriptionReminderRecipientsAndMe" = "Endast inom organisationen";
+"descriptionReminderRecipientsAndMe" = "Endast Infomaniak Mail-användare kommer att kunna se denna påminnelse";
 
 /* loco:672e3534c133d192fb0acc92 */
 "disabledFeatureFlagDescription" = "Du kommer snart att kunna låsa upp begränsningarna för din ik.me e-postadress\n(lagringsgräns, anpassat schema, sändning och mer…)";

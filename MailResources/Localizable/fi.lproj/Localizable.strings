@@ -738,7 +738,7 @@
 "deleteFolderDialogTitle" = "Poista kansio";
 
 /* loco:6a3e28614ee0b919b8084352 */
-"descriptionReminderRecipientsAndMe" = "Vain organisaation sisällä";
+"descriptionReminderRecipientsAndMe" = "Vain Infomaniak Mailin käyttäjät voivat nähdä tämän muistutuksen";
 
 /* loco:672e3534c133d192fb0acc92 */
 "disabledFeatureFlagDescription" = "Voit pian poistaa ik.me-sähköpostiosoitteesi rajoitukset\n(tallennustilaraja, mukautettu aikataulu, lähetys ja muut…)";

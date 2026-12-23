@@ -738,7 +738,7 @@
 "deleteFolderDialogTitle" = "Eliminar pasta";
 
 /* loco:6a3e28614ee0b919b8084352 */
-"descriptionReminderRecipientsAndMe" = "Apenas dentro da organização";
+"descriptionReminderRecipientsAndMe" = "Apenas os utilizadores do Infomaniak Mail poderão ver o lembrete";
 
 /* loco:672e3534c133d192fb0acc92 */
 "disabledFeatureFlagDescription" = "Em breve poderá desbloquear os limites do seu endereço de e-mail ik.me\n(limite de armazenamento, horário personalizado, envio e muito mais…)";

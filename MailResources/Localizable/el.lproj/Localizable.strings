@@ -738,7 +738,7 @@
 "deleteFolderDialogTitle" = "Διαγραφή φακέλου";
 
 /* loco:6a3e28614ee0b919b8084352 */
-"descriptionReminderRecipientsAndMe" = "Μόνο εντός του οργανισμού";
+"descriptionReminderRecipientsAndMe" = "Μόνο οι χρήστες του Infomaniak Mail θα μπορούν να δουν αυτήν την υπενθύμιση";
 
 /* loco:672e3534c133d192fb0acc92 */
 "disabledFeatureFlagDescription" = "Σύντομα θα μπορείτε να ξεκλειδώσετε τα όρια της διεύθυνσης email ik.me\n(όριο αποθήκευσης, προσαρμοσμένο πρόγραμμα αποστολής και άλλα…)";

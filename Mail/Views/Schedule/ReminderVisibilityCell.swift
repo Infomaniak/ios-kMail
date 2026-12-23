@@ -42,6 +42,7 @@ struct ReminderVisibilityCell: View {
                     if isInModal, let description = visibility.description {
                         Text(description)
                             .textStyle(.bodySmallSecondary)
+                            .multilineTextAlignment(.leading)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

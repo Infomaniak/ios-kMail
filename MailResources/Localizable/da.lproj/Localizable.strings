@@ -738,7 +738,7 @@
 "deleteFolderDialogTitle" = "Slet mappe";
 
 /* loco:6a3e28614ee0b919b8084352 */
-"descriptionReminderRecipientsAndMe" = "Kun inden for organisationen";
+"descriptionReminderRecipientsAndMe" = "Kun Infomaniak Mail-brugere vil kunne se denne påmindelse";
 
 /* loco:672e3534c133d192fb0acc92 */
 "disabledFeatureFlagDescription" = "Du vil snart kunne låse op for begrænsningerne på din ik.me e-mailadresse\n(lagringsgrænse, tilpasset tidsplan, afsendelse og mere…)";

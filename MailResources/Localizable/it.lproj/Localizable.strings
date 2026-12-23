@@ -738,7 +738,7 @@
 "deleteFolderDialogTitle" = "Eliminare la cartella";
 
 /* loco:6a3e28614ee0b919b8084352 */
-"descriptionReminderRecipientsAndMe" = "Solo all’interno dell’organizzazione";
+"descriptionReminderRecipientsAndMe" = "Solo gli utenti di Infomaniak Mail potranno visualizarre il promemoria";
 
 /* loco:672e3534c133d192fb0acc92 */
 "disabledFeatureFlagDescription" = "Presto sarai in grado di sbloccare i limiti del tuo indirizzo email ik.me\n(limite di archiviazione, pianificazione personalizzata, invio e altro…)";
